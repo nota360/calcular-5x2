@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* Layout: uma coluna; dados da empresa num popup (tela cheia no celular); resultado: diagnóstico, caminhos, escala, detalhe. */
+/* Layout: faixa de topo; uma coluna; cadastro da equipe num popup (tela cheia no celular); resultado: diagnóstico e escalas possíveis. */
 :root{
   --bg:#eef2f1; --surface:#ffffff; --ink:#14222c; --muted:#56656f; --line:#d6dedc;
   --accent:#0b6670; --accent-soft:#dcecec; --on-accent:#ffffff;
@@ -22,314 +22,210 @@
 html,body{margin:0}
 body{background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.45}
 h1,h2,h3{font-family:var(--font-display); text-wrap:balance; margin:0; line-height:1.15}
-h1{font-size:1.9rem; font-weight:700}
 h2{font-size:1.15rem; font-weight:700}
 h3{font-size:1rem; font-weight:700}
-.num, td, .tile b{font-variant-numeric:tabular-nums}
-.wrap{max-width:1240px; margin:0 auto; padding:20px 16px 48px}
-header.top{display:grid; gap:14px; margin:0 auto 18px; max-width:980px}
-.sub{color:var(--muted); max-width:70ch; margin:4px 0 0}
-.step{padding:10px 14px; border-left:1px solid var(--line)}
-.step:first-child{border-left:0}
-.step .when{font-size:.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em}
-.step .what{font-weight:700}
-.step.now{background:var(--accent-soft)}
-.step small{color:var(--muted); display:block}
-.layout{display:grid; gap:18px; max-width:980px; margin:0 auto}
-.cta{display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; background:var(--accent); color:var(--on-accent); border-radius:var(--radius); padding:18px 20px}
-.cta p{margin:0; max-width:52ch}
-.cta .who{font-family:var(--font-display); font-size:1.2rem; font-weight:700}
-.btn-cta{border:0; background:#ffffff; color:var(--accent); font-weight:700; font-size:1.05rem; letter-spacing:.02em; padding:13px 20px; border-radius:10px; box-shadow:0 2px 0 rgba(0,0,0,.15)}
-.btn-cta:hover{background:#eef7f7}
-.btn-cta:focus-visible{outline:3px solid #ffffff; outline-offset:3px}
-dialog#cad{border:0; padding:0; border-radius:14px; width:min(640px, calc(100% - 24px)); max-height:calc(100% - 24px); background:var(--bg); color:var(--ink); box-shadow:0 20px 60px rgba(10,30,40,.35)}
-dialog#cad::backdrop{background:rgba(12,28,36,.55)}
-.cad-head{position:sticky; top:0; z-index:2; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px 16px; background:var(--surface); border-bottom:1px solid var(--line)}
-.cad-body{padding:14px 16px}
-.cad-foot{position:sticky; bottom:0; z-index:2; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:12px 16px; background:var(--surface); border-top:1px solid var(--line)}
-.tag-ex{display:inline-block; font-size:.78rem; font-weight:700; background:var(--warn-soft); color:var(--warn); padding:2px 9px; border-radius:999px; margin-left:8px; vertical-align:middle; font-family:var(--font-body)}
-.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; display:grid; gap:12px}
-.form{display:grid; gap:12px}
-.form .card h2{display:flex; gap:8px; align-items:baseline}
-.form .card h2 .n{font-size:.8rem; color:var(--accent); font-family:var(--font-body)}
-label{font-weight:600; font-size:.92rem}
-.hint{font-size:.85rem; color:var(--muted); font-weight:400}
-input[type=text], input[type=number], input[type=time], select{
-  font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 9px; width:100%; min-width:0}
-input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
-.field{display:grid; gap:4px}
-.row2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
-.chips{display:flex; flex-wrap:wrap; gap:6px}
-.chip{position:relative}
-.chip input{position:absolute; opacity:0; inset:0; cursor:pointer}
-.chip span{display:inline-block; padding:5px 11px; border-radius:999px; border:1px solid var(--line); font-weight:600; font-size:.9rem; background:var(--bg); color:var(--muted)}
-.chip input:checked + span{background:var(--accent); color:var(--on-accent); border-color:var(--accent)}
-.chip input:focus-visible + span{outline:2px solid var(--accent); outline-offset:2px}
-.dayline{display:grid; grid-template-columns:96px 1fr 1fr; gap:8px; align-items:center}
-.dayline.off .t{opacity:.35; pointer-events:none}
-.switch{display:flex; align-items:center; gap:6px; font-weight:600}
-.switch input{width:18px; height:18px; accent-color:var(--accent)}
-.team{display:grid; gap:8px}
-.team-head, .team-row{display:grid; grid-template-columns:1fr 64px 84px 30px; gap:6px; align-items:center}
-.team-head{font-size:.78rem; color:var(--muted); font-weight:600}
-.team-row .cov{display:flex; justify-content:center}
-.team-row .cov input{width:20px; height:20px; accent-color:var(--accent)}
-button{font:inherit; cursor:pointer}
-.btn{border:1px solid var(--accent); color:var(--accent); background:transparent; border-radius:8px; padding:7px 12px; font-weight:600}
-.btn.solid{background:var(--accent); color:var(--on-accent)}
-.icon-btn{border:0; background:transparent; color:var(--muted); font-size:1.2rem; line-height:1; padding:4px; border-radius:6px}
-.icon-btn:hover{color:var(--crit)}
-details summary{cursor:pointer; font-family:var(--font-display); font-weight:700; font-size:1.05rem}
-details[open] summary{margin-bottom:10px}
-details .inner{display:grid; gap:12px}
-
-.results{display:grid; gap:14px}
-.bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between}
-.seg{display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface)}
-.seg label{padding:7px 12px; cursor:pointer; position:relative; font-size:.9rem}
-.seg input{position:absolute; opacity:0}
-.seg label:has(input:checked){background:var(--accent); color:var(--on-accent)}
-.seg label:has(input:focus-visible){outline:2px solid var(--accent); outline-offset:-2px}
-.tiles{display:grid}
-.verdict{padding:12px 14px; border-radius:8px; border-left:5px solid; font-size:1.02rem}
-.verdict.good{background:var(--good-soft); border-color:var(--good)}
-.verdict.crit{background:var(--crit-soft); border-color:var(--crit)}
-.cmp td:nth-child(2), .cmp td:nth-child(3), .cmp th:nth-child(2), .cmp th:nth-child(3){text-align:right; white-space:nowrap}
-.cmp td:nth-child(3){background:var(--accent-soft)}
-.delta{display:block; font-size:.82rem; color:var(--muted); font-weight:600}
-.delta.bad{color:var(--crit)}
-.next{display:flex; flex-wrap:wrap; gap:6px; align-items:baseline; padding-top:4px}
-.next span{color:var(--muted)}
-.next a{color:var(--accent); font-weight:600}
-.tile{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px}
-.tile b{display:block; font-family:var(--font-display); font-size:1.6rem; line-height:1.1}
-.tile span{color:var(--muted); font-size:.88rem}
-.tile.crit{border-left:4px solid var(--crit)} .tile.warn{border-left:4px solid var(--warn)} .tile.good{border-left:4px solid var(--good)}
-table{border-collapse:collapse; width:100%; font-size:.93rem}
-th,td{text-align:left; padding:8px 8px; border-bottom:1px solid var(--line); vertical-align:top}
-th{font-size:.78rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.03em}
-.scroll{overflow-x:auto}
-.pill{display:inline-block; padding:2px 9px; border-radius:999px; font-size:.8rem; font-weight:700; white-space:nowrap}
-.pill.good{background:var(--good-soft); color:var(--good)} .pill.warn{background:var(--warn-soft); color:var(--warn)} .pill.crit{background:var(--crit-soft); color:var(--crit)} .pill.info{background:var(--accent-soft); color:var(--accent)}
-.sugs{display:grid; gap:10px}
-.grp{font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-top:6px}
-.sug{border:1px solid var(--line); border-radius:var(--radius); padding:14px; display:grid; gap:8px; background:var(--surface)}
-.sug.best{border:2px solid var(--accent)}
-.sug-head{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:space-between}
-.sug-head h3{flex:1 1 220px}
-.sug ul{margin:0; padding-left:18px; display:grid; gap:3px}
-.sug .cost{font-weight:700}
-.sug .care{font-size:.88rem; color:var(--muted)}
-.rank{font-family:var(--font-display); color:var(--accent); font-weight:700}
-details.sug.alt{padding:0}
-details.sug.alt > summary{list-style:none; cursor:pointer; display:flex; gap:6px; align-items:center; padding:14px; font-family:var(--font-display); font-weight:700; min-height:52px}
-details.sug.alt > summary::-webkit-details-marker{display:none}
-details.sug.alt > summary .t{flex:1}
-details.sug.alt > summary .more::after{content:"Ver"; font-family:var(--font-body); font-size:.85rem; color:var(--accent); font-weight:600}
-details.sug.alt[open] > summary .more::after{content:"Fechar"}
-details.sug.alt > :not(summary){margin:0 14px}
-details.sug.alt[open]{padding-bottom:14px}
-details.sug.alt[open] > summary{padding-bottom:6px}
-details.sug.alt > ul{margin-bottom:8px; padding-left:32px}
-details.sug.alt .cost{margin-bottom:6px}
-.roster td, .roster th{text-align:center; white-space:nowrap; padding:7px 6px}
-.roster td:first-child, .roster th:first-child{text-align:left}
-.c-off{background:var(--good-soft); color:var(--good); font-weight:700}
-.c-closed{color:var(--muted); background:var(--bg)}
-.c-gap{background:var(--crit-soft); color:var(--crit); font-weight:700}
-.c-owner{background:var(--warn-soft); color:var(--warn); font-weight:700}
-.legend{display:flex; flex-wrap:wrap; gap:12px; font-size:.85rem; color:var(--muted)}
-.legend i{display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:4px}
-textarea{width:100%; min-height:190px; font:inherit; font-size:.92rem; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px}
-.notes{font-size:.88rem; color:var(--muted); display:grid; gap:6px}
-.notes p{margin:0}
-.msg{font-size:.88rem; color:var(--good); min-height:1.2em}
-.empty{color:var(--muted)}
-@media (prefers-reduced-motion: no-preference){ .sug, .tile{transition:border-color .2s} }
+td,.num{font-variant-numeric:tabular-nums}
 [hidden]{display:none !important}
+.layout > *, .results > *, #scens > *, .scen, .card, .scen .inner, .scroll{min-width:0}
+details.card, details.scen{display:block}
+details.card > .scroll{margin-top:12px}
+button{font:inherit; cursor:pointer}
+
 .hero{background:linear-gradient(160deg,#0b6670 0%,#084c54 100%); color:#fff; padding:32px 16px 72px}
 .hero-in{max-width:980px; margin:0 auto; display:grid; gap:8px}
 .hero .eyebrow{font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#a9dadf}
 .hero h1{font-size:2.1rem; line-height:1.1; max-width:20ch; color:#fff}
 .hero .sub{color:#d5ecee; margin:0; font-size:1.05rem; max-width:52ch}
-.wrap{margin-top:-48px; padding-top:0}
-.intro{box-shadow:0 10px 30px rgba(8,40,46,.12)}
+.wrap{max-width:1012px; margin:-48px auto 0; padding:0 16px 48px}
+.layout{display:grid; gap:16px}
+
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:16px; display:grid; gap:12px}
+.intro{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px 20px; display:grid; gap:16px; justify-items:start; box-shadow:0 10px 30px rgba(8,40,46,.12)}
 .intro-label{font-size:.78rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted)}
-.summary{box-shadow:0 10px 30px rgba(8,40,46,.12)}
-@media (min-width:760px){ .steps{grid-template-columns:repeat(3,1fr); gap:16px} .intro{padding:26px 28px} }
-.sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
-.intro{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px 20px; display:grid; gap:16px; justify-items:start}
-.intro h2{font-size:1.4rem}
 .steps{list-style:none; margin:0; padding:0; display:grid; gap:10px; counter-reset:st}
 .steps li{counter-increment:st; display:grid; grid-template-columns:32px 1fr; column-gap:10px; align-items:center}
 .steps li::before{content:counter(st); grid-row:span 2; width:32px; height:32px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-weight:700; display:grid; place-items:center}
 .steps li span{color:var(--muted); font-size:.92rem}
-.intro .btn-cta{background:var(--accent); color:var(--on-accent); font-size:1.1rem; padding:14px 26px; min-height:52px}
-.intro .btn-cta:hover{background:#09555d}
-.intro .btn-cta:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
-.summary{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:12px 16px}
+.btn-cta{border:0; background:var(--accent); color:var(--on-accent); font-weight:700; font-size:1.1rem; padding:14px 26px; min-height:52px; border-radius:10px}
+.btn-cta:hover{background:#09555d}
+.btn-cta:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+@media (min-width:760px){ .steps{grid-template-columns:repeat(3,1fr); gap:16px} .intro{padding:26px 28px} }
+
+.summary{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:12px 16px; box-shadow:0 10px 30px rgba(8,40,46,.12)}
 .summary p{margin:2px 0 0; color:var(--muted); font-size:.92rem}
 .summary .who{font-weight:700}
 .summary .actions{display:flex; gap:8px; flex-wrap:wrap}
-.btn{min-height:44px; padding:9px 16px}
+
+.btn{border:1px solid var(--accent); color:var(--accent); background:transparent; border-radius:8px; padding:9px 16px; min-height:44px; font-weight:600}
+.btn.solid{background:var(--accent); color:var(--on-accent)}
 .btn.ghost{border-color:var(--line); color:var(--ink)}
-.icon-btn{min-width:44px; min-height:44px; font-size:1.5rem}
-.chip span{padding:8px 14px}
-.switch input, .team-row .cov input{width:22px; height:22px}
-input[type=text], input[type=number], input[type=time], select{min-height:44px; font-size:16px}
-#rosterMode{width:auto; max-width:100%}
-.roster-wrap{margin:0 -4px}
-.roster th:first-child, .roster td:first-child{position:sticky; left:0; background:var(--surface); z-index:1; box-shadow:1px 0 0 var(--line)}
-details.card > summary{list-style:none; display:flex; justify-content:space-between; align-items:center; min-height:28px}
+.btn.small{min-height:36px; padding:5px 12px; font-size:.9rem}
+.btn.danger{border-color:var(--line); color:var(--crit)}
+.icon-btn{border:0; background:transparent; color:var(--muted); font-size:1.5rem; line-height:1; min-width:44px; min-height:44px; border-radius:6px}
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+
+dialog#cad{border:0; padding:0; border-radius:14px; width:min(720px, calc(100% - 24px)); max-height:calc(100% - 24px); background:var(--bg); color:var(--ink); box-shadow:0 20px 60px rgba(10,30,40,.35)}
+dialog#cad::backdrop{background:rgba(12,28,36,.55)}
+.cad-head{position:sticky; top:0; z-index:2; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 16px; background:var(--surface); border-bottom:1px solid var(--line)}
+.cad-body{padding:14px 16px; display:grid; gap:12px}
+.cad-foot{position:sticky; bottom:0; z-index:2; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:12px 16px; background:var(--surface); border-top:1px solid var(--line)}
+.hint{font-size:.85rem; color:var(--muted); font-weight:400}
+label{font-weight:600; font-size:.9rem}
+input[type=text], input[type=time], select{font:inherit; font-size:16px; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 9px; width:100%; min-width:0; min-height:44px}
+
+.emps{display:grid; gap:12px}
+.emp{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px; display:grid; gap:10px}
+.emp.is-off{opacity:.65}
+.emp-top{display:grid; grid-template-columns:28px 1fr auto; gap:8px; align-items:center}
+.emp-n{width:28px; height:28px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-weight:700; display:grid; place-items:center; font-size:.9rem}
+.mini{display:flex; align-items:center; gap:6px; font-weight:600; font-size:.88rem; white-space:nowrap}
+.mini input{width:20px; height:20px; accent-color:var(--accent)}
+.chips{display:flex; flex-wrap:wrap; gap:6px}
+.chip{position:relative}
+.chip input{position:absolute; opacity:0; inset:0; cursor:pointer; margin:0}
+.chip span{display:inline-block; min-width:44px; text-align:center; padding:7px 10px; border-radius:999px; border:1px solid var(--line); font-weight:600; font-size:.88rem; background:var(--bg); color:var(--muted)}
+.chip input:checked + span{background:var(--accent); color:var(--on-accent); border-color:var(--accent)}
+.chip input:focus-visible + span{outline:2px solid var(--accent); outline-offset:2px}
+.times{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+.times label{display:grid; gap:3px; font-size:.8rem; color:var(--muted)}
+.wkend{display:grid; grid-template-columns:repeat(2,1fr) 2fr; gap:8px; align-items:end}
+.wkend label{display:grid; gap:3px; font-size:.8rem; color:var(--muted)}
+.rowlabel{font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink)}
+.emp-actions{display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap}
+.emp-off-note{font-size:.85rem; color:var(--muted)}
+
+.results{display:grid; gap:16px}
+.verdict{padding:12px 14px; border-radius:8px; border-left:5px solid; font-size:1.02rem}
+.verdict.good{background:var(--good-soft); border-color:var(--good)}
+.verdict.crit{background:var(--crit-soft); border-color:var(--crit)}
+.verdict.warn{background:var(--warn-soft); border-color:var(--warn)}
+.diag p{margin:0}
+.next{display:flex; flex-wrap:wrap; gap:6px; align-items:baseline}
+.next span{color:var(--muted)}
+.next a{color:var(--accent); font-weight:600}
+.pill{display:inline-block; padding:2px 9px; border-radius:999px; font-size:.8rem; font-weight:700; white-space:nowrap}
+.pill.info{background:var(--accent-soft); color:var(--accent)}
+.pill.warn{background:var(--warn-soft); color:var(--warn)}
+.grp{font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-top:4px}
+
+.scen{border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); display:grid; gap:10px; padding:16px}
+.scen.best{border:2px solid var(--accent)}
+.scen-head{display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:space-between}
+.scen-head h3{flex:1 1 240px; font-size:1.08rem}
+.scen ul{margin:0; padding-left:18px; display:grid; gap:4px}
+.scen .warnlist li{color:var(--crit)}
+details.scen{padding:0}
+details.scen > summary{list-style:none; cursor:pointer; display:flex; gap:8px; align-items:center; padding:14px 16px; font-family:var(--font-display); font-weight:700; min-height:52px}
+details.scen > summary::-webkit-details-marker{display:none}
+details.scen > summary .t{flex:1}
+details.scen > summary .more::after{content:"Ver escala"; font-family:var(--font-body); font-size:.85rem; color:var(--accent); font-weight:600; white-space:nowrap}
+details.scen[open] > summary .more::after{content:"Fechar"}
+details.scen > .inner{padding:0 16px 16px; display:grid; gap:10px}
+.rank{font-family:var(--font-display); color:var(--accent); font-weight:700}
+
+.scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+table{border-collapse:collapse; width:100%; font-size:.92rem}
+th,td{padding:8px 6px; border-bottom:1px solid var(--line); text-align:center; white-space:nowrap; vertical-align:middle}
+th{font-size:.76rem; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.03em}
+th:first-child, td:first-child{text-align:left; position:sticky; left:0; background:var(--surface); z-index:1; box-shadow:1px 0 0 var(--line); max-width:130px; overflow:hidden; text-overflow:ellipsis}
+td.c-off{background:var(--good-soft); color:var(--good); font-weight:700}
+td.c-closed{background:var(--bg); color:var(--muted)}
+td.c-chg{color:var(--accent); font-weight:700; background:var(--accent-soft)}
+td.c-x{color:var(--muted)}
+td.tot{font-weight:700}
+td.tot.over{color:var(--crit)}
+tr.count td{font-weight:700; border-bottom:0; background:var(--bg)}
+tr.count td:first-child{background:var(--bg)}
+tr.count small{display:block; font-weight:400; color:var(--muted); font-size:.75rem}
+tr.afast td{color:var(--muted); font-style:italic}
+.legend{display:flex; flex-wrap:wrap; gap:12px; font-size:.84rem; color:var(--muted)}
+.legend i{display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:4px}
+.note{font-size:.86rem; color:var(--muted); margin:0}
+details.card > summary{list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; font-family:var(--font-display); font-weight:700; font-size:1.05rem}
 details.card > summary::after{content:"+"; font-size:1.3rem; color:var(--accent)}
 details.card[open] > summary::after{content:"−"}
 details.card > summary::-webkit-details-marker{display:none}
+
 @media (max-width:600px){
-  .wrap{padding:0 12px 32px; margin-top:-40px}
   .hero{padding:24px 16px 60px}
   .hero h1{font-size:1.6rem}
   .hero .sub{font-size:.98rem}
+  .wrap{padding:0 12px 32px; margin-top:-40px}
   .intro{padding:18px 16px}
-  .intro .btn-cta{width:100%}
-  .summary .actions, .summary .actions .btn{width:100%}
+  .btn-cta{width:100%}
+  .summary .actions{width:100%}
   .summary .actions .btn{flex:1}
   dialog#cad{width:100%; max-width:100%; height:100%; max-height:100%; margin:0; border-radius:0}
   .cad-body{padding:12px}
   .cad-foot .btn{flex:1}
-  .card{padding:14px 12px}
-  .team-head, .team-row{grid-template-columns:1fr 58px 62px 40px; gap:6px}
-  .team-head span:nth-child(3){font-size:.7rem}
-  .dayline{grid-template-columns:84px 1fr 1fr; gap:6px}
-  .bar{align-items:stretch}
-  #rosterMode{width:100%}
-  .roster td, .roster th{padding:7px 5px; font-size:.84rem}
-  .sug{padding:12px}
-  .sug-head h3{flex-basis:100%}
-  table.stack thead{display:none}
-  table.stack tr{display:grid; grid-template-columns:1fr auto; gap:2px 10px; padding:10px 0; border-bottom:1px solid var(--line)}
-  table.stack td{border:0; padding:0}
-  table.stack td[data-label]::before{content:attr(data-label) ": "; color:var(--muted); font-size:.82rem}
-  table.stack td:first-child{grid-column:1} table.stack td.st{grid-column:2; grid-row:1; text-align:right}
-  table.stack td.pc{display:none}
-  table.stack td.hj, table.stack td.nv{grid-column:1 / -1}
+  .emp{padding:12px}
+  .times{grid-template-columns:1fr 1fr}
+  .wkend{grid-template-columns:1fr 1fr}
+  .wkend .rowlabel{grid-column:1 / -1}
+  .card, .scen{padding:14px 12px}
+  details.scen > summary{padding:14px 12px}
+  details.scen > .inner{padding:0 12px 14px}
+  table{font-size:.84rem}
+  th,td{padding:7px 5px}
+  th:first-child, td:first-child{max-width:96px}
 }
-
+@media (min-width:601px){ .wkend .rowlabel{align-self:center} }
+@media (prefers-reduced-motion: no-preference){ .scen{transition:border-color .2s} }
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="hero-in">
     <div class="eyebrow">Pontual Contabilidade · Fim da escala 6x1</div>
-    <h1>Como a sua empresa fica na escala 5x2</h1>
-    <p class="sub">Responda 3 perguntas rápidas e veja os caminhos que resolvem para o seu negócio.</p>
+    <h1>Como a sua equipe fica na escala 5x2</h1>
+    <p class="sub">Cadastre os funcionários com o horário de hoje e veja as escalas possíveis, já com o nome de cada um.</p>
   </div>
 </header>
 <div class="wrap">
-
   <div class="layout">
     <section class="intro" id="intro">
       <div class="intro-label">Em 3 passos</div>
       <ol class="steps">
-        <li><b>Ramo e horário</b><span>Já vem com o horário comercial.</span></li>
-        <li><b>Sua equipe</b><span>Funções e quantas pessoas em cada uma.</span></li>
-        <li><b>O dono pode cobrir folgas?</b><span>Uma pergunta só.</span></li>
+        <li><b>Cadastre a equipe</b><span>Nome e horário de hoje de cada funcionário.</span></li>
+        <li><b>Veja as escalas 5x2</b><span>Com 2 folgas e até 8h por dia para cada um.</span></li>
+        <li><b>Escolha o caminho</b><span>E combine os detalhes com a Pontual.</span></li>
       </ol>
-      <button type="button" class="btn-cta" id="openCad">Simular minha empresa</button>
-      <p class="hint">Leva uns 2 minutos. Nada fica salvo: cada vez que a página abre, começa do zero.</p>
+      <button type="button" class="btn-cta" id="openCad">Cadastrar minha equipe</button>
+      <p class="hint">Nada fica salvo: cada vez que a página abre, começa do zero.</p>
     </section>
 
     <div class="summary" id="summaryBar" hidden>
-      <div><div class="who" id="ctaWho"></div><p id="ctaText"></p></div>
-      <div class="actions"><button type="button" class="btn" id="editCad">Editar dados</button><button type="button" class="btn ghost" id="restart">Recomeçar</button></div>
+      <div><div class="who" id="sumWho"></div><p id="sumText"></p></div>
+      <div class="actions"><button type="button" class="btn" id="editCad">Editar equipe</button><button type="button" class="btn ghost" id="restart">Recomeçar</button></div>
     </div>
 
-    <!-- CADASTRO (popup) -->
+    <!-- CADASTRO DA EQUIPE (popup) -->
     <dialog id="cad" aria-labelledby="cadTitle">
-    <div class="cad-head"><h2 id="cadTitle">Dados da empresa</h2><button type="button" class="icon-btn" id="closeCad" aria-label="Fechar cadastro">×</button></div>
-    <form class="form cad-body" id="f" onsubmit="return false">
-      <section class="card">
-        <h2><span class="n">1</span>Atividade</h2>
-        <div class="field"><label for="segmento">Ramo da empresa</label>
-          <select id="segmento"></select>
-          <span class="hint">Ao trocar, a equipe e o horário de exemplo mudam. Depois é só ajustar.</span>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2><span class="n">2</span>Horário de funcionamento</h2>
-        <div class="field">
-          <label>Dias de semana abertos</label>
-          <div class="chips" id="wkchips"></div>
-        </div>
-        <div class="dayline" id="line-wk"><span class="switch">Seg a sex</span>
-          <input class="t" type="time" id="wkOpen" aria-label="Abre (seg a sex)">
-          <input class="t" type="time" id="wkClose" aria-label="Fecha (seg a sex)">
-        </div>
-        <div class="dayline" id="line-sat"><label class="switch" for="sat"><input type="checkbox" id="sat"> Sábado</label>
-          <input class="t" type="time" id="satOpen" aria-label="Abre (sábado)">
-          <input class="t" type="time" id="satClose" aria-label="Fecha (sábado)">
-        </div>
-        <div class="dayline" id="line-sun"><label class="switch" for="sun"><input type="checkbox" id="sun"> Domingo</label>
-          <input class="t" type="time" id="sunOpen" aria-label="Abre (domingo)">
-          <input class="t" type="time" id="sunClose" aria-label="Fecha (domingo)">
-        </div>
-        <span class="hint" id="hoursInfo"></span>
-        <span class="hint">Já vem com o horário comercial (seg a sex 08h às 18h, sáb 08h às 12h). Ajuste só se for diferente.</span>
-      </section>
-
-      <section class="card">
-        <h2><span class="n">3</span>Equipe (CLT)</h2>
-        <span class="hint">Marque <b>Sempre alguém</b> quando a função não pode ficar vazia enquanto a empresa está aberta (ex.: caixa, farmacêutico).</span>
-        <div class="team">
-          <div class="team-head"><span>Função</span><span>Pessoas</span><span style="text-align:center">Sempre alguém</span><span></span></div>
-          <div id="teamRows" class="team"></div>
-        </div>
-        <div><button type="button" class="btn" id="addRole">+ Adicionar função</button></div>
-      </section>
-
-      <section class="card">
-        <h2><span class="n">4</span>Dono</h2>
-        <div class="field"><label for="owner">O dono ou alguém da família pode cobrir folgas?</label>
-          <select id="owner">
-            <option value="sim">Sim, sem problema</option>
-            <option value="pouco">Só de vez em quando (até 1 dia por semana)</option>
-            <option value="nao">Não</option>
-          </select>
-        </div>
-      </section>
-
-    </form>
-    <div class="cad-foot"><button type="button" class="btn ghost" id="cancelCad">Cancelar</button><button type="button" class="btn solid" id="doneCad">Ver resultado</button></div>
+      <div class="cad-head"><h2 id="cadTitle">Equipe e horário de hoje</h2><button type="button" class="icon-btn" id="closeCad" aria-label="Fechar">×</button></div>
+      <div class="cad-body">
+        <p class="hint" style="margin:0">Um cartão por funcionário, com o horário que ele faz hoje. Quem tem o mesmo horário, use <b>Duplicar</b>. Quem está de licença ou afastado, marque <b>Afastado</b>: ele aparece na lista, mas fica fora da escala.</p>
+        <div class="emps" id="emps"></div>
+        <div><button type="button" class="btn" id="addEmp">+ Adicionar funcionário</button></div>
+      </div>
+      <div class="cad-foot"><button type="button" class="btn ghost" id="cancelCad">Cancelar</button><button type="button" class="btn solid" id="doneCad">Ver as escalas</button></div>
     </dialog>
 
-    <!-- RESULTADOS -->
+    <!-- RESULTADO -->
     <section class="results" id="results" aria-live="polite" hidden>
-      <h2 id="resTitle" class="sr-only">Resultado da sua empresa</h2>
-      <div class="tiles" id="tiles"></div>
-
-      <section class="card" id="sugsCard">
-        <h2>Caminhos que resolvem</h2>
-        <div class="sugs" id="sugs"></div>
-      </section>
-
-      <section class="card">
-        <div class="bar">
-          <h2>Escala sugerida para uma semana</h2>
-          <select id="rosterMode" aria-label="Escala para qual cenário"></select>
-        </div>
-        <div class="scroll roster-wrap"><table class="roster" id="roster"></table></div>
+      <section class="card diag" id="diag"></section>
+      <section class="card" id="scenCard">
+        <h2>Escalas possíveis na 5x2</h2>
+        <div id="scens" style="display:grid; gap:10px"></div>
         <div class="legend">
+          <span><i style="background:var(--accent-soft)"></i>Horário mudou</span>
           <span><i style="background:var(--good-soft)"></i>Folga</span>
-          <span><i style="background:var(--bg); border:1px solid var(--line)"></i>Fechado</span>
-          <span><i style="background:var(--warn-soft)"></i>Dono ou família cobre</span>
-          <span><i style="background:var(--crit-soft)"></i>Sem ninguém na função</span>
+          <span><i style="background:var(--bg); border:1px solid var(--line)"></i>Empresa fechada</span>
         </div>
-        <div class="notes" id="rosterNotes"></div>
+        <p class="note">O almoço continua no mesmo horário de hoje. Quando a empresa abre no sábado com revezamento, na semana seguinte os grupos se invertem.</p>
       </section>
-
       <details class="card">
-        <summary>Ver detalhe por função</summary>
-        <table id="roleTable" class="stack"></table>
+        <summary>Ver a escala de hoje</summary>
+        <div class="scroll"><table id="todayTable"></table></div>
       </details>
     </section>
   </div>
@@ -340,415 +236,281 @@ details.card > summary::-webkit-details-marker{display:none}
 "use strict";
 const DAYS=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
 const DF=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
-const SALMIN=1621;
-const SEG={
-  varejo:{label:'Loja / varejo', wk:[1,1,1,1,1], wkOpen:'08:00', wkClose:'18:00', sat:true, satOpen:'08:00', satClose:'12:00', sun:false, sunOpen:'08:00', sunClose:'12:00', weak:0, margin:30,
-    team:[['Caixa',1,true],['Vendedor(a)',3,false],['Estoquista',1,false]]},
-  mercado:{label:'Mercado / mercearia', wk:[1,1,1,1,1], wkOpen:'08:00', wkClose:'18:00', sat:true, satOpen:'08:00', satClose:'12:00', sun:false, sunOpen:'08:00', sunClose:'12:00', weak:1, margin:20,
-    team:[['Caixa',3,true],['Repositor(a)',2,false],['Açougueiro(a)',1,true]]},
-  padaria:{label:'Padaria / lanchonete', wk:[1,1,1,1,1], wkOpen:'08:00', wkClose:'18:00', sat:true, satOpen:'08:00', satClose:'12:00', sun:false, sunOpen:'08:00', sunClose:'12:00', weak:0, margin:35,
-    team:[['Balconista',3,true],['Padeiro(a)',2,true],['Caixa',1,true]]},
-  restaurante:{label:'Restaurante / bar', wk:[1,1,1,1,1], wkOpen:'08:00', wkClose:'18:00', sat:true, satOpen:'08:00', satClose:'12:00', sun:false, sunOpen:'08:00', sunClose:'12:00', weak:1, margin:35,
-    team:[['Cozinheiro(a)',2,true],['Garçom/garçonete',3,false],['Caixa',1,true],['Auxiliar de cozinha',1,false]]},
-  salao:{label:'Salão / estética', wk:[1,1,1,1,1], wkOpen:'08:00', wkClose:'18:00', sat:true, satOpen:'08:00', satClose:'12:00', sun:false, sunOpen:'08:00', sunClose:'12:00', weak:1, margin:50,
-    team:[['Recepção',1,true],['Cabeleireiro(a)',2,false],['Manicure',2,false]]},
-  farmacia:{label:'Farmácia', wk:[1,1,1,1,1], wkOpen:'08:00', wkClose:'18:00', sat:true, satOpen:'08:00', satClose:'12:00', sun:false, sunOpen:'08:00', sunClose:'12:00', weak:6, margin:25,
-    team:[['Farmacêutico(a)',2,true],['Balconista',2,true],['Caixa',1,true]]},
-  oficina:{label:'Oficina / serviços técnicos', wk:[1,1,1,1,1], wkOpen:'08:00', wkClose:'18:00', sat:true, satOpen:'08:00', satClose:'12:00', sun:false, sunOpen:'08:00', sunClose:'12:00', weak:5, margin:45,
-    team:[['Atendimento',1,true],['Mecânico(a)',2,false],['Auxiliar',1,false]]},
-  escritorio:{label:'Escritório / administrativo', wk:[1,1,1,1,1], wkOpen:'08:00', wkClose:'18:00', sat:true, satOpen:'08:00', satClose:'12:00', sun:false, sunOpen:'08:00', sunClose:'12:00', weak:4, margin:60,
-    team:[['Recepção',1,true],['Administrativo',2,false]]},
-  industria:{label:'Indústria / produção', wk:[1,1,1,1,1], wkOpen:'08:00', wkClose:'18:00', sat:true, satOpen:'08:00', satClose:'12:00', sun:false, sunOpen:'08:00', sunClose:'12:00', weak:5, margin:30,
-    team:[['Encarregado(a)',1,true],['Produção',5,false]]},
-  outro:{label:'Outra atividade', wk:[1,1,1,1,1], wkOpen:'08:00', wkClose:'18:00', sat:true, satOpen:'08:00', satClose:'12:00', sun:false, sunOpen:'08:00', sunClose:'12:00', weak:0, margin:30,
-    team:[['Atendimento',1,true],['Equipe',2,false]]}
-};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtH=h=>(Math.round(h*10)/10).toLocaleString('pt-BR')+'h';
-const brl=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
-const pct=v=>(Math.round(v*1000)/10).toLocaleString('pt-BR')+'%';
 const pl=(n,s,p)=>n===1?s:p;
+const MAXDAY=480, MAXWEEK=2400, OLDWEEK=2640;
+const mm=t=>{ if(!t||!/^\d{1,2}:\d{2}/.test(t)) return null; const [a,b]=t.split(':').map(Number); return a*60+b; };
+const fmt=m=>{ const h=Math.floor(m/60), mi=Math.round(m%60); return h+(mi?':'+String(mi).padStart(2,'0'):'h'); };
+const fmtH=m=>{ const h=Math.floor(m/60), mi=Math.round(m%60); return h+'h'+(mi?String(mi).padStart(2,'0'):''); };
 
-let state=null;
-let rosterTouched=false;
-function defaults(seg){
-  const s=SEG[seg]||SEG.varejo;
-  return {seg, wk:[...s.wk], wkOpen:s.wkOpen, wkClose:s.wkClose, sat:s.sat, satOpen:s.satOpen, satClose:s.satClose, sun:s.sun, sunOpen:s.sunOpen, sunClose:s.sunClose,
-    team:s.team.map(t=>({name:t[0],n:t[1],cover:t[2]})), owner:'pouco', weak:String(s.weak), weakF:'0.5',
-    sal:SALMIN, regime:'simples', jor:'40'};
-}
+function blankEmp(){ return {name:'', off:false, days:[1,1,1,1,1,1,0], wIn:'08:00', lIn:'12:00', lOut:'13:00', wOut:'18:00', eIn:'08:00', eOut:'12:00'}; }
+let state={team:[blankEmp()], cad:false};
 try{ localStorage.removeItem('sim5x2'); }catch(e){}
-function load(){ return null; }
-function save(){}
 
-// ---------- UI build ----------
-const segSel=$('segmento');
-Object.entries(SEG).forEach(([k,v])=>{const o=document.createElement('option'); o.value=k; o.textContent=v.label; segSel.appendChild(o);});
-const wkc=$('wkchips');
-DAYS.slice(0,5).forEach((d,i)=>{wkc.insertAdjacentHTML('beforeend',`<label class="chip"><input type="checkbox" id="wk${i}" aria-label="${DF[i]}"><span>${d}</span></label>`);});
-
-function fillForm(){
-  segSel.value=state.seg;
-  state.wk.forEach((v,i)=>$('wk'+i).checked=!!v);
-  ['wkOpen','wkClose','satOpen','satClose','sunOpen','sunClose'].forEach(k=>$(k).value=state[k]);
-  $('sat').checked=state.sat; $('sun').checked=state.sun;
-  $('owner').value=state.owner;
-  renderTeam();
+// ---------- cadastro ----------
+function empHTML(e,i){
+  const wk=e.days.slice(5).some(Boolean);
+  return `<div class="emp${e.off?' is-off':''}" data-i="${i}">
+    <div class="emp-top"><span class="emp-n">${i+1}</span>
+      <input type="text" id="nm${i}" value="${esc(e.name)}" placeholder="Nome do funcionário" aria-label="Nome do funcionário ${i+1}">
+      <label class="mini" for="of${i}"><input type="checkbox" id="of${i}" ${e.off?'checked':''}> Afastado</label></div>
+    <div class="chips" role="group" aria-label="Dias que trabalha">${DAYS.map((d,k)=>`<label class="chip"><input type="checkbox" id="d${i}_${k}" ${e.days[k]?'checked':''} aria-label="${DF[k]}"><span>${d}</span></label>`).join('')}</div>
+    <div class="rowlabel">Segunda a sexta</div>
+    <div class="times">
+      <label>Entra<input type="time" id="wi${i}" value="${e.wIn}"></label>
+      <label>Sai p/ almoço<input type="time" id="li${i}" value="${e.lIn}"></label>
+      <label>Volta<input type="time" id="lo${i}" value="${e.lOut}"></label>
+      <label>Sai<input type="time" id="wo${i}" value="${e.wOut}"></label>
+    </div>
+    <div class="wkend" id="wk${i}" ${wk?'':'hidden'}>
+      <span class="rowlabel">Sábado e domingo</span>
+      <label>Entra<input type="time" id="ei${i}" value="${e.eIn}"></label>
+      <label>Sai<input type="time" id="eo${i}" value="${e.eOut}"></label>
+    </div>
+    <div class="emp-actions"><button type="button" class="btn small" data-dup="${i}">Duplicar</button>${state.team.length>1?`<button type="button" class="btn small danger" data-del="${i}">Remover</button>`:''}</div>
+  </div>`;
 }
-function renderTeam(){
-  const box=$('teamRows'); box.innerHTML='';
-  state.team.forEach((r,i)=>{
-    box.insertAdjacentHTML('beforeend',`<div class="team-row">
-      <input type="text" id="tn${i}" value="${esc(r.name)}" aria-label="Função ${i+1}">
-      <input type="number" id="tq${i}" min="0" max="99" value="${r.n}" aria-label="Pessoas em ${esc(r.name)}">
-      <span class="cov"><input type="checkbox" id="tc${i}" ${r.cover?'checked':''} aria-label="${esc(r.name)} precisa sempre de alguém"></span>
-      <button type="button" class="icon-btn" data-del="${i}" aria-label="Remover ${esc(r.name)}">×</button></div>`);
-  });
+function renderEmps(){ $('emps').innerHTML=state.team.map(empHTML).join(''); }
+function readEmps(){
+  state.team=state.team.map((e,i)=>({
+    name:($('nm'+i).value||'').trim(), off:$('of'+i).checked,
+    days:DAYS.map((_,k)=>$(`d${i}_${k}`).checked?1:0),
+    wIn:$('wi'+i).value, lIn:$('li'+i).value, lOut:$('lo'+i).value, wOut:$('wo'+i).value,
+    eIn:$('ei'+i).value, eOut:$('eo'+i).value }));
 }
-function readForm(){
-  state.wk=[0,1,2,3,4].map(i=>$('wk'+i).checked?1:0);
-  ['wkOpen','wkClose','satOpen','satClose','sunOpen','sunClose'].forEach(k=>state[k]=$(k).value);
-  state.sat=$('sat').checked; state.sun=$('sun').checked;
-  state.team=state.team.map((r,i)=>({name:($('tn'+i).value||'Função').trim(), n:Math.max(0,Math.min(99,parseInt($('tq'+i).value,10)||0)), cover:$('tc'+i).checked}));
-  state.owner=$('owner').value;
-  state.jor='40';
-}
+const nameOf=(e,i)=>e.name||`Funcionário ${i+1}`;
 
 // ---------- modelo ----------
-function hrs(a,b){ if(!a||!b) return 0; const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number); const d=(h2*60+m2)-(h1*60+m1); return d>0?d/60:0; }
-function schedule(){
+// horário de hoje de uma pessoa num dia: {in,out,lunch:[a,b]|null} ou null
+function todayDay(e,d){
+  if(!e.days[d]) return null;
+  if(d<5){
+    const a=mm(e.wIn), b=mm(e.wOut); if(a==null||b==null||b<=a) return null;
+    let l1=mm(e.lIn), l2=mm(e.lOut); const lunch=(l1!=null&&l2!=null&&l2>l1&&l1>=a&&l2<=b)?[l1,l2]:null;
+    return {in:a,out:b,lunch};
+  }
+  const a=mm(e.eIn), b=mm(e.eOut); if(a==null||b==null||b<=a) return null;
+  let lunch=null; if(b-a>360){ const s=a+Math.round((b-a-60)/2/15)*15; lunch=[s,s+60]; }
+  return {in:a,out:b,lunch};
+}
+const net=s=>s?(s.out-s.in-(s.lunch?s.lunch[1]-s.lunch[0]:0)):0;
+const present=(s,t)=>s&&t>=s.in&&t<s.out&&!(s.lunch&&t>=s.lunch[0]&&t<s.lunch[1]);
+
+function todayPlan(act){ return act.map(p=>DAYS.map((_,d)=>todayDay(p.e,d))); }
+
+function gaps(plan,openDays,ref){
+  // ref: {open[d],close[d]} horário da empresa hoje; devolve lista de {d,a,b}
   const out=[];
-  const mm=t=>{ if(!t) return 0; const [a,b]=t.split(':').map(Number); return a*60+b; };
-  for(let i=0;i<5;i++) out.push({h: state.wk[i]?hrs(state.wkOpen,state.wkClose):0, o:mm(state.wkOpen)});
-  out.push({h: state.sat?hrs(state.satOpen,state.satClose):0, o:mm(state.satOpen)});
-  out.push({h: state.sun?hrs(state.sunOpen,state.sunClose):0, o:mm(state.sunOpen)});
+  openDays.forEach(d=>{
+    if(ref.open[d]==null) return;
+    let start=null;
+    for(let t=ref.open[d]; t<=ref.close[d]; t+=15){
+      const any=t<ref.close[d] && plan.some(row=>present(row[d],t));
+      if(!any && t<ref.close[d]){ if(start==null) start=t; }
+      else if(start!=null){ out.push({d,a:start,b:t}); start=null; }
+    }
+  });
   return out;
 }
-function topSum(arr,k){ return [...arr].sort((a,b)=>b-a).slice(0,k).reduce((s,x)=>s+x,0); }
-function evalConfig(sch,L){
-  const open=sch.map((d,i)=>d.h>0?i:-1).filter(i=>i>=0);
-  const hs=open.map(i=>sch[i].h);
-  const D=open.length, H=hs.reduce((s,x)=>s+x,0), maxH=hs.length?Math.max(...hs):0;
-  const capNew=Math.min(L, topSum(hs.map(h=>Math.min(8,h)),5));
-  const capOld=Math.min(44, topSum(hs.map(h=>Math.min(8,h)),6));
-  const roles=state.team.map(r=>{
-    const n=r.n;
-    if(r.cover){
-      const need=D?Math.max(Math.ceil(D/5), Math.ceil(H/Math.max(capNew,1)-1e-9), maxH>8?2:1):0;
-      return {...r, need, gapDays:Math.max(0,D-5*n), gapDaysOld:Math.max(0,D-6*n), gapH:Math.max(0,H-capNew*n), gapHOld:Math.max(0,H-capOld*n)};
-    }
-    return {...r, presOld:D?n*Math.min(6,D)/D:0, presNew:D?n*Math.min(5,D)/D:0, lostH:n*(44-L)};
-  });
-  const cov=roles.filter(r=>r.cover);
-  return {open,D,H,maxH,roles,
-    gapH:cov.reduce((s,r)=>s+r.gapH,0), gapHOld:cov.reduce((s,r)=>s+r.gapHOld,0),
-    gapDays:cov.reduce((s,r)=>s+r.gapDays,0),
-    extra:cov.reduce((s,r)=>s+Math.max(0,r.gapH-r.gapHOld),0),
-    N:roles.reduce((s,r)=>s+r.n,0), F:roles.filter(r=>!r.cover).reduce((s,r)=>s+r.n,0),
-    lostTeamH:roles.reduce((s,r)=>s+r.n*(44-L),0)};
-}
-function weakDay(sch){
-  if(state.weak!=='x' && sch[+state.weak] && sch[+state.weak].h>0) return {i:+state.weak, guessed:false};
-  let best=-1; sch.forEach((d,i)=>{ if(d.h>0 && (best<0 || d.h<sch[best].h || (d.h===sch[best].h && i===0))) best=i; });
-  return {i:best, guessed:true};
-}
-function secondDay(sch,w){
-  const pref=w===6?[0]:w===0?[6]:[6,0];
-  for(const p of pref) if(p!==w && sch[p].h>0) return p;
-  let best=-1; sch.forEach((d,i)=>{ if(i!==w && d.h>0 && (best<0||d.h<sch[best].h)) best=i; }); return best;
-}
-function diasTxt(h){
-  const d=h/8;
-  if(d<=0.6) return 'meio dia'; if(d<=1.25) return '1 dia'; if(d<=1.75) return '1 dia e meio';
-  return Math.round(d)+' dias';
-}
-function fteTxt(f){
-  if(f<=0) return 'nenhum funcionário';
-  if(f<0.35) return 'cerca de um terço de funcionário';
-  if(f<0.65) return 'cerca de meio funcionário';
-  if(f<1.25) return 'cerca de 1 funcionário';
-  return 'cerca de '+Math.round(f)+' funcionários';
-}
-function hireCost(h,L){
-  const sal=parseFloat(state.sal)||SALMIN; const fac=state.regime==='simples'?1.36:1.68;
-  if(h<=0) return {cost:0,label:''};
-  if(h<=30) return {cost:sal*(h/L)*fac, label:`1 pessoa em meio período, trabalhando o equivalente a ${diasTxt(h)} por semana`, people:1, part:true};
-  const p=Math.ceil(h/L-1e-9); return {cost:sal*p*fac, label:`${p} ${pl(p,'pessoa','pessoas')} em período integral`, people:p, part:false};
-}
-function closeShare(sch,closed,factors){
-  const open=sch.filter(d=>d.h>0).length; const fs=factors.reduce((s,x)=>s+x,0);
-  return fs/((open-closed.length)+fs);
-}
+function covers(g,list){ return list.some(x=>x.d===g.d&&x.a<=g.a&&x.b>=g.b); }
 
-// ---------- cenários ----------
-function scenarios(sch,L){
-  const base=evalConfig(sch,L);
-  const ownerCap=state.owner==='sim'?Infinity:state.owner==='pouco'?Math.min(8,base.maxH||8):0;
-  const extraOf=e=>e.roles.reduce((t,r,i)=>t+(r.cover?Math.max(0,r.gapH-base.roles[i].gapHOld):0),0);
-  const G=extraOf(base);
-  const covNames=base.roles.filter(r=>r.cover&&(r.gapDays>0||r.gapH>r.gapHOld+0.01)).map(r=>r.name);
-  const who=covNames.join(', ')||'as funções';
-  const art=i=>i>=5?'o':'a', em=i=>i>=5?'no':'na';
-  const list=[];
-  // completa uma opção que sozinha não fecha a conta: dono cobre o resto, ou folguista
-  function complete(sc){
-    const res=sc.residual;
-    if(res<=0.01){ sc.residual=0; return sc; }
-    if(ownerCap>=res && sc.id!=='dono'){
-      sc.title+=' + dono cobre o que faltar';
-      sc.lines.push(`O dono ou familiar cobre ${who} o equivalente a ${diasTxt(res)} por semana.`);
-    } else {
-      const hc=hireCost(res,L);
-      sc.title+=hc.part?' + folguista em meio período':' + contratar';
-      sc.lines.push(`${hc.label}, para cobrir o que faltar em ${who}.`);
-      sc.cost=(sc.cost||0)+hc.cost;
-      sc.costLabel='Aumenta a folha. O custo exato é calculado pela contabilidade (Pontual).';
-    }
-    sc.residual=0; sc.combo=true; return sc;
-  }
-
-  // 1 só revezar folgas (só aparece se resolve sozinho)
-  if(G<=0.01){
-    list.push({id:'reorg', title:'Manter o horário e revezar as folgas', residual:0, cost:0, costLabel:'Sem custo extra',
-      lines:['A equipe atual dá conta. Cada funcionário tem 2 folgas, espalhadas para nenhum dia ficar vazio.'],
-      care:'A escala abaixo mostra uma sugestão de folgas.'});
-  }
-
-  // 2 treinar alguém da equipe
-  if(G>0 && base.F>0){
-    const covered=Math.min(G,base.F*10);
-    const flex=base.roles.filter(r=>!r.cover&&r.n>0).map(r=>r.name);
-    list.push(complete({id:'poli', title:`Treinar alguém da equipe (${flex.join(', ')}) para cobrir ${who} nas folgas`,
-      residual:G-covered, cost:0, costLabel:'Custo baixo (treinamento, talvez uma gratificação)',
-      lines:[`Cobre as folgas de ${who} sem contratar.`, `Nos dias de cobertura, ${flex[0]||'a equipe'} fica com uma pessoa a menos.`],
-      care:'Se a pessoa assumir com frequência uma função de salário maior, registre a função como acumulada ou ajuste o cargo para evitar risco trabalhista.'}));
-  }
-
-  // 3 dono cobre
-  if(G>0 && ownerCap>0){
-    const covered=Math.min(G,ownerCap);
-    list.push(complete({id:'dono', title:'O dono ou alguém da família cobre as folgas',
-      residual:G-covered, cost:0, costLabel:'Sem custo na folha',
-      lines:[`O dono ou familiar fica em ${who} o equivalente a ${diasTxt(covered)} por semana.`],
-      care:'Prende o dono na operação. Familiar que trabalha com frequência e subordinação pode caracterizar vínculo de emprego.'}));
-  }
-
-  // 4 fechar 2 dias por semana
-  const pairs=[[5,6],[6,0]];
-  pairs.forEach(([a,b])=>{
-    const nowOpen=[a,b].filter(i=>sch[i].h>0);
-    if(!nowOpen.length) return;
-    const s2=sch.map((d,i)=>(i===a||i===b)?{h:0,o:d.o}:d);
-    if(!s2.some(d=>d.h>0)) return;
-    const e2=evalConfig(s2,L);
-    const already=[a,b].filter(i=>sch[i].h<=0);
-    const nm=`${DF[a]} e ${DF[b]}`;
-    list.push(complete({id:`fecha${a}${b}`, sched:s2, title:`Fechar ${nm}`,
-      residual:extraOf(e2), cost:0, closing:true,
-      costLabel:`Sem custo na folha. Deixa de vender ${nowOpen.length>1?'nesses dias':em(nowOpen[0])+' '+DF[nowOpen[0]]}; parte dos clientes volta em outro dia.`,
-      lines:[`A empresa fica fechada 2 dias por semana${already.length?` (${art(already[0])} ${DF[already[0]]} já é fechad${art(already[0])} hoje)`:''}. Todo mundo folga junto nesses dias e a escala fica simples.`],
-      care:'Teste por 4 a 6 semanas e compare o faturamento antes de decidir de vez. Avise os clientes com antecedência.'}));
-  });
-
-  // 5 contratar
-  if(G>0){
-    const hc=hireCost(G,L);
-    list.push({id:'contrata', title:hc.part?'Contratar um folguista em meio período':'Contratar mais gente',
-      residual:0, cost:hc.cost, costLabel:'Aumenta a folha. O custo exato é calculado pela contabilidade (Pontual).',
-      lines:[`${hc.label}, cobrindo ${who} nas folgas.`, 'Mantém o horário e as vendas como estão.'],
-      care:hc.part?'Meio período também tem direito a 2 folgas. Contrato intermitente é outra opção para cobrir só os picos.':'Antes de contratar, veja se fechar 2 dias resolve.'});
-  }
-
-  // escolher recomendado: primeiro o que resolve sozinho e sem custo
-  const pure=list.filter(x=>!x.combo);
-  let best=null, why='';
-  const get=id=>pure.find(x=>x.id===id);
-  if(get('reorg')){best=get('reorg'); why='A equipe atual consegue cobrir tudo só revezando as folgas.';}
-  else if(get('poli')){best=get('poli'); why='Resolve sem contratar e sem mexer no horário.';}
-  else if(get('dono')&&state.owner==='sim'){best=get('dono'); why='O dono pode cobrir e não aumenta a folha.';}
-  else {
-    const closes=pure.filter(x=>x.closing).sort((x,y)=>lostOpen(x)-lostOpen(y));
-    if(closes.length){best=closes[0]; why='Resolve sem contratar, e a escala fica simples: todo mundo folga nos mesmos dias.';}
-    else if(get('contrata')){best=get('contrata'); why='Mantém o horário e as vendas como estão.';}
-  }
-  function lostOpen(x){ return sch.reduce((t,d,i)=>t+(d.h>0&&x.sched[i].h<=0?d.h:0),0); }
-  if(!best) best=list.slice().sort((x,y)=>(x.cost||0)-(y.cost||0))[0];
-  best.best=true; best.why=why;
-  const ord=x=>(x.best?-1e12:0)+(x.cost||0)+(x.closing?0.5:0)+(x.combo?1:0);
-  list.sort((x,y)=>ord(x)-ord(y));
-  return {base,list,best,wd:{i:-1}};
-}
-
-// ---------- escala ----------
-function roster(sch,L,wIdx){
-  const open=sch.map((d,i)=>d.h>0?i:-1).filter(i=>i>=0);
-  const D=open.length, extraOff=Math.max(0,D-5);
-  const rows=[], ownerCells=Array(7).fill(null), gaps=[];
-  const ownerCap=state.owner==='sim'?7:state.owner==='pouco'?1:0; let ownerUsed=0;
-  const glob=Array(7).fill(0); open.forEach(i=>glob[i]=state.team.reduce((a,t)=>a+t.n,0));
-  const order=state.team.map((r,i)=>i).sort((a,b)=>(state.team[b].cover-state.team[a].cover)||(state.team[a].n-state.team[b].n));
-  order.map(i=>state.team[i]).forEach(r=>{
-    const pres=Array(7).fill(0); open.forEach(i=>pres[i]=r.n);
-    const people=[];
-    for(let p=0;p<r.n;p++){
-      const off=new Set();
-      for(let k=0;k<extraOff;k++){
-        const cand=open.filter(i=>!off.has(i));
-        cand.sort((a,b)=> (pres[b]-pres[a]) || (glob[b]-glob[a]) || ((b===wIdx)-(a===wIdx)) || ((b===6)-(a===6)) || ((b===5)-(a===5)) || (sch[a].h-sch[b].h) || (((a+p)%7)-((b+p)%7)) );
-        const d=cand[0]; off.add(d); pres[d]--; glob[d]--;
-      }
-      people.push(off);
-    }
-    people.forEach((off,p)=>{
-      rows.push({label:r.n>1?`${r.name} ${p+1}`:r.name, cells:DAYS.map((_,i)=> sch[i].h<=0?{t:'closed'}: off.has(i)?{t:'off'}:(()=>{ const h=sch[i].h, w=Math.min(8,h), span=Math.min(h, w+(w>6?1:0)), o=sch[i].o||0; const st=p%2===0?o:o+(h-span)*60; return {t:'work',h:w,s:st,e:st+span*60}; })())});
-    });
-    if(r.cover){
-      open.forEach(i=>{ if(pres[i]===0){
-        const already=!!ownerCells[i];
-        if(already||ownerUsed<ownerCap){ ownerCells[i]=(already?ownerCells[i]+', ':'')+r.name; if(!already) ownerUsed++; }
-        else gaps.push({i,role:r.name});
-      } });
+function build(kind,act,today,ref){
+  const n=act.length;
+  // 1) dias de trabalho de cada pessoa
+  const days=act.map((p,pi)=>DAYS.map((_,d)=>today[pi][d]?1:0));
+  const wkWorkers=act.map((p,pi)=>pi).filter(pi=>days[pi][5]||days[pi][6]);
+  if(kind==='fecha'){ days.forEach(r=>{r[5]=0;r[6]=0;}); }
+  if(kind==='reveza'){ wkWorkers.forEach((pi,k)=>{ if(k%2===1){ days[pi][5]=0; days[pi][6]=0; } }); }
+  const hc=DAYS.map((_,d)=>days.reduce((s,r)=>s+r[d],0));
+  days.forEach((r,pi)=>{
+    let extra=r.reduce((s,x)=>s+x,0)-5;
+    while(extra>0){
+      const cand=[0,1,2,3,4].filter(d=>r[d]);
+      if(!cand.length) break;
+      cand.sort((a,b)=>(hc[b]-hc[a]) || (((a-pi)%5+5)%5-((b-pi)%5+5)%5));
+      const d=cand[0]; r[d]=0; hc[d]--; extra--;
     }
   });
-  return {rows, ownerCells, gaps, open, extraOff};
+  // 2) até 8h por dia: corta no fim
+  const plan=act.map((p,pi)=>DAYS.map((_,d)=>{
+    const s=today[pi][d]; if(!days[pi][d]||!s) return null;
+    const c=Math.max(0,net(s)-MAXDAY);
+    return {in:s.in,out:s.out-c,lunch:s.lunch,cut:c,orig:s};
+  }));
+  // 3) se ninguém fica até o fechamento, alguém passa a entrar mais tarde
+  const late=new Set();
+  const openDays=DAYS.map((_,d)=>d).filter(d=>plan.some(r=>r[d]));
+  const canShift=s=>s&&s.cut>0&&(!s.lunch||s.orig.in+s.cut<=s.lunch[0]);
+  openDays.forEach(d=>{
+    if(ref.close[d]==null) return;
+    if(plan.some(r=>r[d]&&r[d].out>=ref.close[d])) return;
+    const cand=plan.map((r,pi)=>pi).filter(pi=>canShift(plan[pi][d])&&plan[pi][d].orig.out>=ref.close[d]);
+    cand.sort((a,b)=>(late.has(b)-late.has(a)));
+    if(cand.length) late.add(cand[0]);
+  });
+  late.forEach(pi=>{ plan[pi].forEach(s=>{ if(canShift(s)){ s.in=s.orig.in+s.cut; s.out=s.orig.out; } }); });
+  return {plan,days,openDays,late};
+}
+
+function analyse(){
+  const act=state.team.map((e,i)=>({e,i})).filter(x=>!x.e.off);
+  const today=todayPlan(act);
+  const ref={open:[],close:[]};
+  DAYS.forEach((_,d)=>{ const ss=today.map(r=>r[d]).filter(Boolean); ref.open[d]=ss.length?Math.min(...ss.map(s=>s.in)):null; ref.close[d]=ss.length?Math.max(...ss.map(s=>s.out)):null; });
+  const todayOpen=DAYS.map((_,d)=>d).filter(d=>ref.open[d]!=null);
+  const todayGaps=gaps(today,todayOpen,ref);
+  const weekToday=today.map(r=>r.reduce((s,x)=>s+net(x),0));
+  const anyWeekend=today.some(r=>r[5]||r[6]);
+  const wkCount=today.filter(r=>r[5]||r[6]).length;
+
+  const kinds=[];
+  if(anyWeekend){ if(wkCount>=2) kinds.push('reveza'); kinds.push('fecha'); kinds.push('semana'); }
+  else kinds.push('ajuste');
+  const scen=kinds.map(k=>{
+    const b=build(k==='ajuste'?'semana':k,act,today,ref);
+    const g=gaps(b.plan,b.openDays,ref).filter(x=>!covers(x,todayGaps));
+    const cuts=b.plan.some(r=>r.some(s=>s&&s.cut>0));
+    return {kind:k,...b,newGaps:g,cuts};
+  });
+  // recomendado: primeiro sem buraco novo, na ordem de preferência
+  let best=scen.find(s=>!s.newGaps.length)||scen.slice().sort((a,b)=>gapMin(a)-gapMin(b))[0];
+  function gapMin(s){ return s.newGaps.reduce((t,x)=>t+(x.b-x.a),0); }
+  if(best) best.best=true;
+  scen.sort((a,b)=>(b.best?1:0)-(a.best?1:0));
+  return {act,today,ref,todayOpen,weekToday,anyWeekend,scen,best};
+}
+
+// ---------- textos ----------
+function hoursLine(ref,days){
+  const wk=[0,1,2,3,4].filter(d=>days.includes(d));
+  const parts=[];
+  if(wk.length){
+    const same=wk.every(d=>ref.open[d]===ref.open[wk[0]]&&ref.close[d]===ref.close[wk[0]]);
+    const lbl=wk.length===5?'seg a sex':wk.map(d=>DAYS[d].toLowerCase()).join(', ');
+    parts.push(same?`${lbl} ${fmt(ref.open[wk[0]])}–${fmt(ref.close[wk[0]])}`:`${lbl} em horários variados`);
+  }
+  [5,6].forEach(d=>{ if(days.includes(d)) parts.push(`${DAYS[d].toLowerCase()} ${fmt(ref.open[d])}–${fmt(ref.close[d])}`); });
+  return parts.join(' e ');
+}
+function gapText(g){ return `${DF[g.d]}: das ${fmt(g.a)} às ${fmt(g.b)} sem ninguém`; }
+function names(list){ return list.length<=1?list.join(''):list.slice(0,-1).join(', ')+' e '+list[list.length-1]; }
+
+const TITLE={reveza:'Sábado em revezamento', fecha:'Fechar no sábado', semana:'Abrir no sábado e dar uma folga durante a semana', ajuste:'Ajustar o horário para até 8h por dia'};
+function scenLines(s,A){
+  const L=[];
+  const nm=pi=>nameOf(A.act[pi].e,A.act[pi].i);
+  if(s.kind==='reveza'){
+    const wk=A.act.map((_,pi)=>pi).filter(pi=>A.today[pi][5]||A.today[pi][6]);
+    const ga=wk.filter((_,k)=>k%2===0).map(nm), gb=wk.filter((_,k)=>k%2===1).map(nm);
+    L.push(`Metade da equipe trabalha no sábado e folga um dia da semana: ${names(ga)}.`);
+    L.push(`A outra metade folga sábado e domingo: ${names(gb)}. Na semana seguinte, os grupos se invertem.`);
+  }
+  if(s.kind==='fecha') L.push('A empresa deixa de abrir no sábado. Todo mundo trabalha de segunda a sexta e folga sábado e domingo.');
+  if(s.kind==='semana') L.push('Todo mundo continua trabalhando no sábado e ganha uma folga durante a semana, cada um num dia diferente.');
+  if(s.kind==='ajuste') L.push('A equipe já folga no fim de semana. Só é preciso ajustar o horário de quem passa de 8h por dia.');
+  if(s.cuts) L.push('Quem passa de 8h por dia sai mais cedo para caber nas 8h.');
+  if(s.late.size) L.push(`Para a empresa continuar com alguém até o fechamento, ${names([...s.late].map(nm))} ${s.late.size>1?'passam':'passa'} a entrar mais tarde.`);
+  return L;
+}
+
+// ---------- tabelas ----------
+function cellFor(s,orig,closed){
+  if(closed) return '<td class="c-closed">fechado</td>';
+  if(!s) return orig?'<td class="c-off">folga</td>':'<td class="c-x">—</td>';
+  const chg=!orig||s.in!==orig.in||s.out!==orig.out;
+  return `<td class="${chg?'c-chg':''}">${fmt(s.in)}–${fmt(s.out)}</td>`;
+}
+function scenTable(s,A){
+  const show=DAYS.map((_,d)=>d).filter(d=>A.ref.open[d]!=null);
+  let h='<thead><tr><th>Nome</th>'+show.map(d=>`<th>${DAYS[d]}</th>`).join('')+'<th>Semana</th></tr></thead><tbody>';
+  s.plan.forEach((row,pi)=>{
+    const p=A.act[pi]; const tot=row.reduce((t,x)=>t+net(x),0);
+    h+=`<tr><td title="${esc(nameOf(p.e,p.i))}">${esc(nameOf(p.e,p.i))}</td>`+show.map(d=>cellFor(row[d],A.today[pi][d],!s.openDays.includes(d))).join('')+`<td class="tot">${fmtH(tot)}</td></tr>`;
+  });
+  state.team.forEach((e,i)=>{ if(e.off) h+=`<tr class="afast"><td>${esc(nameOf(e,i))} (afastado)</td><td colspan="${show.length+1}"></td></tr>`; });
+  h+='<tr class="count"><td>Na empresa</td>'+show.map(d=>{
+    if(!s.openDays.includes(d)) return '<td>—</td>';
+    const now=s.plan.filter(r=>r[d]).length, before=A.today.filter(r=>r[d]).length;
+    return `<td>${now}${now!==before?`<small>hoje ${before}</small>`:''}</td>`;
+  }).join('')+'<td></td></tr>';
+  return h+'</tbody>';
+}
+function todayTable(A){
+  const show=DAYS.map((_,d)=>d).filter(d=>A.ref.open[d]!=null);
+  let h='<thead><tr><th>Nome</th>'+show.map(d=>`<th>${DAYS[d]}</th>`).join('')+'<th>Semana</th></tr></thead><tbody>';
+  A.today.forEach((row,pi)=>{
+    const p=A.act[pi], tot=A.weekToday[pi];
+    h+=`<tr><td>${esc(nameOf(p.e,p.i))}</td>`+show.map(d=>row[d]?`<td>${fmt(row[d].in)}–${fmt(row[d].out)}</td>`:'<td class="c-x">—</td>').join('')+`<td class="tot ${tot>OLDWEEK?'over':''}">${fmtH(tot)}</td></tr>`;
+  });
+  return h+'</tbody>';
 }
 
 // ---------- render ----------
 function render(){
-  const L=parseInt(state.jor,10);
-  const sch=schedule();
-  const {base,list,best,wd}=scenarios(sch,L);
-  $('hoursInfo').textContent=base.D?`Aberto ${base.D} ${pl(base.D,'dia','dias')} por semana.`:'Marque pelo menos um dia aberto.';
-  $('line-sat').classList.toggle('off',!state.sat); $('line-sun').classList.toggle('off',!state.sun);
   $('intro').hidden=!!state.cad; $('summaryBar').hidden=!state.cad; $('results').hidden=!state.cad;
-  $('ctaWho').textContent=`${SEG[state.seg].label} · ${base.N} ${pl(base.N,'funcionário','funcionários')}`;
-  $('ctaText').textContent=`Aberta ${base.D} ${pl(base.D,'dia','dias')} por semana`;
+  if(!state.cad) return;
+  const A=analyse();
+  const nAct=A.act.length, nOff=state.team.length-nAct;
+  $('sumWho').textContent=`${nAct} ${pl(nAct,'funcionário','funcionários')} na escala${nOff?` · ${nOff} ${pl(nOff,'afastado','afastados')}`:''}`;
+  $('sumText').textContent=A.todayOpen.length?`Pelo horário da equipe, a empresa abre ${hoursLine(A.ref,A.todayOpen)}.`:'Preencha os horários da equipe.';
+  if(!nAct||!A.todayOpen.length){
+    $('diag').innerHTML='<div class="verdict warn"><b>Faltam dados:</b> cadastre pelo menos um funcionário com horário de entrada e saída.</div>';
+    $('scens').innerHTML=''; $('todayTable').innerHTML=''; return;
+  }
+  // diagnóstico
+  const over=A.act.map((p,pi)=>({p,t:A.weekToday[pi],d:A.today[pi].filter(Boolean).length})).filter(x=>x.t>MAXWEEK||x.d>5||A.today[A.act.indexOf(x.p)].some(s=>net(s)>MAXDAY));
+  const overOld=A.act.filter((p,pi)=>A.weekToday[pi]>OLDWEEK).map(p=>nameOf(p.e,p.i));
+  let v=over.length
+    ? `<div class="verdict crit"><b>Precisa de ajuste:</b> ${over.length===nAct?(nAct===1?'o funcionário trabalha':'toda a equipe trabalha'):`${over.length} de ${nAct} funcionários ${pl(over.length,'trabalha','trabalham')}`} hoje mais de 5 dias ou mais de 8h por dia. Na 5x2, cada um tem 2 folgas por semana e até 8h por dia.</div>`
+    : `<div class="verdict good"><b>A equipe já cabe na 5x2.</b> Ninguém passa de 5 dias ou de 8h por dia.</div>`;
+  if(overOld.length) v+=`<p class="note"><b>Atenção:</b> pelo horário informado, ${names(overOld)} já ${pl(overOld.length,'passa','passam')} de 44h por semana hoje. Essas horas precisam estar sendo pagas como extra ou compensadas em banco de horas. Vale conferir com a Pontual.</p>`;
+  if(A.best) v+=`<div class="next"><span>Escala sugerida:</span> <b>${esc(TITLE[A.best.kind])}</b> <a href="#scenCard">ver escala</a></div>`;
+  $('diag').innerHTML='<h2>O que muda na sua equipe</h2>'+v;
 
-  // tiles
-  const riskRoles=base.roles.filter(r=>r.cover&&(r.gapDays>0||r.gapH>r.gapHOld+0.01));
-  const fte=base.lostTeamH/L;
-  const covAll=base.roles.filter(r=>r.cover);
-  const gapNames=covAll.filter(r=>r.gapH>0).map(r=>r.name);
-  const verdictOk=riskRoles.length===0;
-  const verdict=verdictOk
-    ? `<div class="verdict good"><b>A equipe atual dá conta da regra nova.</b> É só organizar as 2 folgas de cada um.</div>`
-    : `<div class="verdict crit"><b>Precisa de ajuste:</b> ${riskRoles.map(r=>`<b>${esc(r.name)}</b>${r.gapDays>0?` fica ${r.gapDays} ${pl(r.gapDays,'dia','dias')} por semana sem ninguém`:' fica sem ninguém em parte do horário (abertura, fechamento ou almoço)'}`).join('; ')}.</div>`;
-  const N=base.N;
-  let cmp=`<table class="cmp"><thead><tr><th></th><th>Hoje</th><th>Com a regra nova</th></tr></thead><tbody>
-    <tr><td>Dias de trabalho de cada funcionário</td><td>6</td><td><b>5</b></td></tr>
-    <tr><td>Horas de cada funcionário na semana</td><td>44h</td><td><b>${L}h</b></td></tr>
-    <tr><td>Horas da equipe toda (${N} ${pl(N,'pessoa','pessoas')})</td><td>${fmtH(N*44)}</td><td><b>${fmtH(N*L)}</b> <span class="delta">−${fmtH(base.lostTeamH)}, ${fteTxt(fte)}</span></td></tr>`;
-  if(gapNames.length) cmp+=`<tr><td>Horas sem ninguém em ${esc(gapNames.join(', '))}<br><span class="hint">hoje quem cobre é o dono ou um colega</span></td><td>${fmtH(base.gapHOld)}</td><td><b>${fmtH(base.gapH)}</b>${base.extra>0?` <span class="delta bad">+${fmtH(base.extra)}</span>`:''}</td></tr>`;
-  cmp+='</tbody></table>';
-  $('tiles').innerHTML=`<section class="card diag">
-    <h2>O que muda na sua empresa</h2>
-    ${verdict}
-    <div class="next"><span>Caminho sugerido:</span> <b>${esc(best.title)}</b> <a href="#sugsCard">ver detalhes</a></div>
-  </section>`;
-
-  // tabela por função
-  let t='<thead><tr><th>Função</th><th>Pessoas</th><th>Hoje (6x1)</th><th>Com a 5x2</th><th>Situação</th></tr></thead><tbody>';
-  base.roles.forEach(r=>{
-    if(r.cover){
-      const hoje=r.gapHOld>0?'o dono ou um colega cobre parte do horário':'sempre tem alguém';
-      const nova=[r.gapDays>0?`${r.gapDays} ${pl(r.gapDays,'dia','dias')} por semana sem ninguém`:r.gapH>0?'sem ninguém em parte do horário':''];
-      const st=r.gapH<=0?'<span class="pill good">Coberta</span>':(r.gapDays>0||r.gapH>r.gapHOld+0.01)?`<span class="pill crit">Precisa de ${r.need} ${pl(r.need,'pessoa','pessoas')}</span>`:'<span class="pill warn">Igual a hoje</span>';
-      t+=`<tr><td><b>${esc(r.name)}</b> <span class="hint">(${r.n}, sempre alguém)</span></td><td class="num pc">${r.n}</td><td class="hj" data-label="Hoje">${hoje}</td><td class="nv" data-label="Com a 5x2">${nova.join('')||'sempre tem alguém'}</td><td class="st">${st}</td></tr>`;
-    } else {
-      const st=r.n===0?'<span class="pill info">Sem pessoas</span>':r.presNew<1?'<span class="pill warn">Dias com ninguém</span>':'<span class="pill info">Revezar folgas</span>';
-      t+=`<tr><td><b>${esc(r.name)}</b> <span class="hint">(${r.n})</span></td><td class="num pc">${r.n}</td><td class="hj" data-label="Hoje">${(Math.round(r.presOld*10)/10).toLocaleString('pt-BR')} por dia, em média</td><td class="nv" data-label="Com a 5x2">${(Math.round(r.presNew*10)/10).toLocaleString('pt-BR')} por dia, em média</td><td class="st">${st}</td></tr>`;
-    }
-  });
-  $('roleTable').innerHTML=t+'</tbody>';
-
-  // sugestões
-  let lastGroup='';
-  $('sugs').innerHTML=list.map((s,k)=>{
-    const group=s.best?'best':'ok';
-    const head=group!==lastGroup&&group!=='best'?'<h3 class="grp">Outras opções</h3>':'';
-    lastGroup=group;
-    const tag=s.best?'<span class="pill info">Mais indicado</span>':'';
-    const body=`<ul>${s.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>
-      <div class="cost">${esc(s.costLabel)}</div>
-      <div class="care">${esc(s.care)}</div>`;
-    if(s.best) return head+`<article class="sug best">
-      <div class="sug-head"><h3><span class="rank">${k+1}.</span> ${esc(s.title)}</h3>${tag}</div>
-      ${s.why?`<div><b>Por quê:</b> ${esc(s.why)}</div>`:''}${body}</article>`;
-    return head+`<details class="sug alt"><summary><span class="rank">${k+1}.</span> <span class="t">${esc(s.title)}</span><span class="more" aria-hidden="true"></span></summary>${body}</details>`;
+  // cenários
+  $('scens').innerHTML=A.scen.map((s,k)=>{
+    const lines=scenLines(s,A);
+    const warn=s.newGaps.length?`<ul class="warnlist">${s.newGaps.slice(0,4).map(g=>`<li>${esc(gapText(g))} (hoje tem). Precisa do dono ou de outra pessoa nesse horário.</li>`).join('')}</ul>`:'<p class="note" style="color:var(--good)"><b>Sempre tem alguém na empresa</b> nos mesmos horários de hoje.</p>';
+    const body=`<ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${warn}<div class="scroll"><table>${scenTable(s,A)}</table></div>`;
+    if(s.best) return `<article class="scen best"><div class="scen-head"><h3><span class="rank">${k+1}.</span> ${esc(TITLE[s.kind])}</h3><span class="pill info">Mais indicado</span></div>${body}</article>`;
+    return `${k===1?'<div class="grp">Outras opções</div>':''}<details class="scen"><summary><span class="rank">${k+1}.</span> <span class="t">${esc(TITLE[s.kind])}</span>${s.newGaps.length?'<span class="pill warn">Tem horário sem ninguém</span>':''}<span class="more" aria-hidden="true"></span></summary><div class="inner">${body}</div></details>`;
   }).join('');
-
-  // escala
-  const modeSel=$('rosterMode'); const prev=modeSel.value;
-  const modes=[{v:'atual',t:'Com o horário atual',sched:sch}];
-  list.filter(s=>s.sched).forEach(s=>modes.push({v:s.id,t:s.title.replace(/ \(.*\)$/,''),sched:s.sched}));
-  modeSel.innerHTML=modes.map(m=>`<option value="${m.v}">${esc(m.t)}</option>`).join('');
-  const def=best.sched?best.id:'atual';
-  modeSel.value=modes.some(m=>m.v===prev)&&rosterTouched?prev:def;
-  const m=modes.find(x=>x.v===modeSel.value)||modes[0];
-  const R=roster(m.sched,L,wd.i);
-  const hhmm=m=>{ const h=Math.floor(m/60), mi=Math.round(m%60); return h+(mi?':'+String(mi).padStart(2,'0'):'h'); };
-  let rt='<thead><tr><th>Pessoa</th>'+DAYS.map(d=>`<th>${d}</th>`).join('')+'</tr></thead><tbody>';
-  R.rows.forEach(r=>{
-    rt+=`<tr><td>${esc(r.label)}</td>`+r.cells.map(c=>c.t==='closed'?'<td class="c-closed">fechado</td>':c.t==='off'?'<td class="c-off">folga</td>':`<td>${hhmm(c.s)}–${hhmm(c.e)}</td>`).join('')+`</tr>`;
-  });
-  const gapByDay=Array(7).fill('');
-  R.gaps.forEach(g=>gapByDay[g.i]+=(gapByDay[g.i]?', ':'')+g.role);
-  if(R.ownerCells.some(Boolean)) rt+='<tr><td><b>Dono/família</b></td>'+DAYS.map((_,i)=>R.ownerCells[i]?`<td class="c-owner">${esc(R.ownerCells[i])}</td>`:'<td></td>').join('')+'</tr>';
-  if(gapByDay.some(Boolean)) rt+='<tr><td><b>Sem ninguém</b></td>'+DAYS.map((_,i)=>gapByDay[i]?`<td class="c-gap">${esc(gapByDay[i])}</td>`:'<td></td>').join('')+'</tr>';
-  $('roster').innerHTML=rt+'</tbody>';
-  const notes=[];
-  if(m.sched.some(d=>d.h>8)) notes.push('Os horários já incluem 1h de almoço. Quando a função tem mais de uma pessoa, um entra mais cedo e outro sai mais tarde. Onde só tem 1 pessoa, o começo ou o fim do dia e o almoço ficam com o dono, um colega treinado ou um folguista.');
-  if(m.sched[6].h>0) notes.push('Gire a folga de domingo entre as pessoas. No comércio, cada um precisa folgar no domingo pelo menos 1 vez a cada 3 semanas.');
-  if(R.extraOff===0) notes.push('Com a empresa abrindo 5 dias ou menos, os dias fechados já são as 2 folgas de todo mundo.');
-  $('rosterNotes').innerHTML=notes.map(n=>`<p>${esc(n)}</p>`).join('');
-
-  // resumo
-  const lines=[];
-  lines.push(`SIMULAÇÃO ESCALA 5x2${state.empresa?' · '+state.empresa:''}`);
-  lines.push(`Regra nova: 2 folgas por semana e jornada de até ${L}h.`);
-  lines.push(`Funcionamento atual: ${base.D} dias, ${fmtH(base.H)} por semana. Equipe: ${base.N} ${pl(base.N,'pessoa','pessoas')}.`);
-  lines.push(`Impacto: a equipe perde ${fmtH(base.lostTeamH)} de trabalho por semana (≈ ${(Math.round(fte*10)/10).toLocaleString('pt-BR')} pessoa).`);
-  const att=base.roles.filter(r=>r.cover&&r.gapH>0);
-  if(att.length){ lines.push('Atenção:'); att.forEach(r=>lines.push(`- ${r.name} (${r.n} ${pl(r.n,'pessoa','pessoas')}): ${r.gapDays>0?r.gapDays+' '+pl(r.gapDays,'dia','dias')+' por semana sem ninguém; ':''}faltam ${fmtH(r.gapH)} por semana (hoje ${fmtH(r.gapHOld)}).`)); }
-  lines.push('');
-  lines.push(`Caminho mais indicado: ${best.title}.`);
-  if(best.why) lines.push(`Por quê: ${best.why}`);
-  lines.push(`Custo/impacto: ${best.costLabel}.`);
-  const others=list.filter(s=>!s.best).slice(0,3);
-  if(others.length){ lines.push(''); lines.push('Outras opções:'); others.forEach(s=>lines.push(`- ${s.title}: ${s.costLabel}.`)); }
-  lines.push(''); lines.push('Valores estimados para apoio à decisão. Antes de mudar, conferir a convenção coletiva da categoria.');
-  if($('summary')) $('summary').value=lines.join('\n');
-  save();
+  $('todayTable').innerHTML=todayTable(A);
 }
 
 // ---------- eventos ----------
-function boot(seg){ state=defaults(seg); fillForm(); render(); }
-state=load();
-if(state){ fillForm(); render(); } else boot('varejo');
-
-$('f').addEventListener('input',e=>{
-  if(e.target.id==='segmento') return;
-  readForm(); render();
-});
-function applySeg(seg){ readForm(); const keep={cad:state.cad}; state=Object.assign(defaults(seg),keep); rosterTouched=false; fillForm(); render(); }
-segSel.addEventListener('change',()=>applySeg(segSel.value));
 const dlg=$('cad');
-function openCad(){ try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open',''); } const f=$('segmento'); if(f) f.focus(); }
-const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 let snapshot=null;
-function openCad(){ snapshot=JSON.stringify(state); try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open',''); } dlg.scrollTop=0; const f=$('segmento'); if(f) f.focus(); }
+const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+function openCad(){ snapshot=JSON.stringify(state); renderEmps(); try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open',''); } const f=$('nm0'); if(f&&!f.value) f.focus(); }
 function shut(){ try{ dlg.close(); }catch(e){ dlg.removeAttribute('open'); } }
-function cancelCad(){ if(snapshot){ state=JSON.parse(snapshot); fillForm(); } shut(); render(); }
-function doneCad(){ readForm(); state.cad=true; rosterTouched=false; shut(); render(); window.scrollTo({top:0, behavior:smooth()}); }
+function cancelCad(){ if(snapshot) state=JSON.parse(snapshot); shut(); render(); }
+function doneCad(){ readEmps(); state.cad=true; shut(); render(); window.scrollTo({top:0,behavior:smooth()}); }
 $('openCad').addEventListener('click',openCad);
 $('editCad').addEventListener('click',openCad);
 $('closeCad').addEventListener('click',cancelCad);
 $('cancelCad').addEventListener('click',cancelCad);
 $('doneCad').addEventListener('click',doneCad);
 dlg.addEventListener('cancel',e=>{ e.preventDefault(); cancelCad(); });
-$('rosterMode').addEventListener('change',()=>{ rosterTouched=true; render(); });
-$('restart').addEventListener('click',()=>{ state=null; rosterTouched=false; boot('varejo'); window.scrollTo({top:0, behavior:smooth()}); });
+$('restart').addEventListener('click',()=>{ state={team:[blankEmp()],cad:false}; render(); window.scrollTo({top:0,behavior:smooth()}); });
+$('emps').addEventListener('change',e=>{
+  const m=/^(d(\d+)_[56]|of(\d+))$/.exec(e.target.id||''); if(!m) return;
+  readEmps();
+  const i=+(m[2]||m[3]);
+  const card=$('emps').querySelector(`.emp[data-i="${i}"]`);
+  if(m[2]!=null){ $('wk'+i).hidden=!state.team[i].days.slice(5).some(Boolean); }
+  if(m[3]!=null&&card) card.classList.toggle('is-off',state.team[i].off);
+});
+$('emps').addEventListener('click',e=>{
+  const dup=e.target.closest('[data-dup]'), del=e.target.closest('[data-del]');
+  if(!dup&&!del) return;
+  readEmps();
+  if(dup){ const i=+dup.dataset.dup; const c=JSON.parse(JSON.stringify(state.team[i])); c.name=''; c.off=false; state.team.splice(i+1,0,c); renderEmps(); const f=$('nm'+(i+1)); if(f) f.focus(); }
+  if(del){ state.team.splice(+del.dataset.del,1); renderEmps(); }
+});
+$('addEmp').addEventListener('click',()=>{ readEmps(); state.team.push(blankEmp()); renderEmps(); const i=state.team.length-1; const f=$('nm'+i); if(f){ f.focus(); f.scrollIntoView({block:'center',behavior:smooth()}); } });
+render();
 })();
 </script>
 </body>
