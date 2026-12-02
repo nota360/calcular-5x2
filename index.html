@@ -73,6 +73,14 @@ dialog#cad::backdrop{background:rgba(12,28,36,.55)}
 label{font-weight:600; font-size:.9rem}
 input[type=text], input[type=time], select{font:inherit; font-size:16px; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 9px; width:100%; min-width:0; min-height:44px}
 
+.jor{display:flex; gap:12px; align-items:center; justify-content:space-between; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px}
+.jor-q{display:grid; gap:2px}
+.seg{display:inline-flex; flex:none; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:var(--bg)}
+.seg label{position:relative; cursor:pointer; margin:0}
+.seg input{position:absolute; opacity:0; inset:0; margin:0; cursor:pointer}
+.seg span{display:grid; place-items:center; min-width:64px; min-height:44px; padding:0 14px; font-weight:700; color:var(--muted)}
+.seg input:checked + span{background:var(--accent); color:var(--on-accent)}
+.seg input:focus-visible + span{outline:2px solid var(--accent); outline-offset:-3px}
 .emps{display:grid; gap:12px}
 .emp{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px; display:grid; gap:10px}
 .emp.is-off{opacity:.65}
@@ -159,6 +167,8 @@ details.card > summary::-webkit-details-marker{display:none}
   .cad-body{padding:12px}
   .cad-foot .btn{flex:1}
   .emp{padding:12px}
+  .jor{flex-direction:column; align-items:stretch}
+  .seg{align-self:flex-start}
   .times{grid-template-columns:1fr 1fr}
   .wkend{grid-template-columns:1fr 1fr}
   .wkend .rowlabel{grid-column:1 / -1}
@@ -187,7 +197,7 @@ details.card > summary::-webkit-details-marker{display:none}
       <div class="intro-label">Em 3 passos</div>
       <ol class="steps">
         <li><b>Cadastre a equipe</b><span>Nome e horário de hoje de cada funcionário.</span></li>
-        <li><b>Veja as escalas 5x2</b><span>Com 2 folgas e até 8h por dia para cada um.</span></li>
+        <li><b>Veja as escalas 5x2</b><span>Com 2 folgas por semana para cada um.</span></li>
         <li><b>Escolha o caminho</b><span>E combine os detalhes com a Pontual.</span></li>
       </ol>
       <button type="button" class="btn-cta" id="openCad">Cadastrar minha equipe</button>
@@ -203,6 +213,13 @@ details.card > summary::-webkit-details-marker{display:none}
     <dialog id="cad" aria-labelledby="cadTitle">
       <div class="cad-head"><h2 id="cadTitle">Equipe e horário de hoje</h2><button type="button" class="icon-btn" id="closeCad" aria-label="Fechar">×</button></div>
       <div class="cad-body">
+        <div class="jor">
+          <div class="jor-q"><span class="rowlabel">Jornada semanal</span><span class="hint">42h só se a convenção ou o acordo coletivo permitir (até 8h24 por dia).</span></div>
+          <div class="seg" role="radiogroup" aria-label="Jornada semanal">
+            <label><input type="radio" name="jor" value="40" checked><span>40h</span></label>
+            <label><input type="radio" name="jor" value="42"><span>42h</span></label>
+          </div>
+        </div>
         <p class="hint" style="margin:0">Um cartão por funcionário, com o horário que ele faz hoje. Quem tem o mesmo horário, use <b>Duplicar</b>. Quem está de licença ou afastado, marque <b>Afastado</b>: ele aparece na lista, mas fica fora da escala.</p>
         <div class="emps" id="emps"></div>
         <div><button type="button" class="btn" id="addEmp">+ Adicionar funcionário</button></div>
@@ -239,13 +256,14 @@ const DF=['segunda','terça','quarta','quinta','sexta','sábado','domingo'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pl=(n,s,p)=>n===1?s:p;
-const MAXDAY=480, MAXWEEK=2400, OLDWEEK=2640;
+let MAXDAY=480, MAXWEEK=2400; const OLDWEEK=2640;
+function setJor(){ const j=state.jor==='42'; MAXDAY=j?504:480; MAXWEEK=j?2520:2400; }
 const mm=t=>{ if(!t||!/^\d{1,2}:\d{2}/.test(t)) return null; const [a,b]=t.split(':').map(Number); return a*60+b; };
 const fmt=m=>{ const h=Math.floor(m/60), mi=Math.round(m%60); return h+(mi?':'+String(mi).padStart(2,'0'):'h'); };
 const fmtH=m=>{ const h=Math.floor(m/60), mi=Math.round(m%60); return h+'h'+(mi?String(mi).padStart(2,'0'):''); };
 
 function blankEmp(){ return {name:'', off:false, days:[1,1,1,1,1,1,0], wIn:'08:00', lIn:'12:00', lOut:'13:00', wOut:'18:00', eIn:'08:00', eOut:'12:00'}; }
-let state={team:[blankEmp()], cad:false};
+let state={team:[blankEmp()], cad:false, jor:'40'};
 try{ localStorage.removeItem('sim5x2'); }catch(e){}
 
 // ---------- cadastro ----------
@@ -396,7 +414,7 @@ function hoursLine(ref,days){
 function gapText(g){ return `${DF[g.d]}: das ${fmt(g.a)} às ${fmt(g.b)} sem ninguém`; }
 function names(list){ return list.length<=1?list.join(''):list.slice(0,-1).join(', ')+' e '+list[list.length-1]; }
 
-const TITLE={reveza:'Sábado em revezamento', fecha:'Fechar no sábado', semana:'Abrir no sábado e dar uma folga durante a semana', ajuste:'Ajustar o horário para até 8h por dia'};
+const TITLE={reveza:'Sábado em revezamento', fecha:'Fechar no sábado', semana:'Abrir no sábado e dar uma folga durante a semana', ajuste:'Ajustar o horário de quem passa do limite por dia'};
 function scenLines(s,A){
   const L=[];
   const nm=pi=>nameOf(A.act[pi].e,A.act[pi].i);
@@ -408,8 +426,8 @@ function scenLines(s,A){
   }
   if(s.kind==='fecha') L.push('A empresa deixa de abrir no sábado. Todo mundo trabalha de segunda a sexta e folga sábado e domingo.');
   if(s.kind==='semana') L.push('Todo mundo continua trabalhando no sábado e ganha uma folga durante a semana, cada um num dia diferente.');
-  if(s.kind==='ajuste') L.push('A equipe já folga no fim de semana. Só é preciso ajustar o horário de quem passa de 8h por dia.');
-  if(s.cuts) L.push('Quem passa de 8h por dia sai mais cedo para caber nas 8h.');
+  if(s.kind==='ajuste') L.push('A equipe já folga no fim de semana. Só é preciso ajustar o horário de quem passa do limite por dia.');
+  if(s.cuts) L.push(`Quem passa de ${fmtH(MAXDAY)} por dia sai mais cedo para caber no limite.`);
   if(s.late.size) L.push(`Para a empresa continuar com alguém até o fechamento, ${names([...s.late].map(nm))} ${s.late.size>1?'passam':'passa'} a entrar mais tarde.`);
   return L;
 }
@@ -450,9 +468,10 @@ function todayTable(A){
 function render(){
   $('intro').hidden=!!state.cad; $('summaryBar').hidden=!state.cad; $('results').hidden=!state.cad;
   if(!state.cad) return;
+  setJor();
   const A=analyse();
   const nAct=A.act.length, nOff=state.team.length-nAct;
-  $('sumWho').textContent=`${nAct} ${pl(nAct,'funcionário','funcionários')} na escala${nOff?` · ${nOff} ${pl(nOff,'afastado','afastados')}`:''}`;
+  $('sumWho').textContent=`${nAct} ${pl(nAct,'funcionário','funcionários')} na escala${nOff?` · ${nOff} ${pl(nOff,'afastado','afastados')}`:''} · jornada de ${state.jor}h`;
   $('sumText').textContent=A.todayOpen.length?`Pelo horário da equipe, a empresa abre ${hoursLine(A.ref,A.todayOpen)}.`:'Preencha os horários da equipe.';
   if(!nAct||!A.todayOpen.length){
     $('diag').innerHTML='<div class="verdict warn"><b>Faltam dados:</b> cadastre pelo menos um funcionário com horário de entrada e saída.</div>';
@@ -462,8 +481,8 @@ function render(){
   const over=A.act.map((p,pi)=>({p,t:A.weekToday[pi],d:A.today[pi].filter(Boolean).length})).filter(x=>x.t>MAXWEEK||x.d>5||A.today[A.act.indexOf(x.p)].some(s=>net(s)>MAXDAY));
   const overOld=A.act.filter((p,pi)=>A.weekToday[pi]>OLDWEEK).map(p=>nameOf(p.e,p.i));
   let v=over.length
-    ? `<div class="verdict crit"><b>Precisa de ajuste:</b> ${over.length===nAct?(nAct===1?'o funcionário trabalha':'toda a equipe trabalha'):`${over.length} de ${nAct} funcionários ${pl(over.length,'trabalha','trabalham')}`} hoje mais de 5 dias ou mais de 8h por dia. Na 5x2, cada um tem 2 folgas por semana e até 8h por dia.</div>`
-    : `<div class="verdict good"><b>A equipe já cabe na 5x2.</b> Ninguém passa de 5 dias ou de 8h por dia.</div>`;
+    ? `<div class="verdict crit"><b>Precisa de ajuste:</b> ${over.length===nAct?(nAct===1?'o funcionário trabalha':'toda a equipe trabalha'):`${over.length} de ${nAct} funcionários ${pl(over.length,'trabalha','trabalham')}`} hoje mais de 5 dias ou mais de ${fmtH(MAXDAY)} por dia. Na 5x2, cada um tem 2 folgas por semana e até ${fmtH(MAXDAY)} por dia.</div>`
+    : `<div class="verdict good"><b>A equipe já cabe na 5x2.</b> Ninguém passa de 5 dias ou de ${fmtH(MAXDAY)} por dia.</div>`;
   if(overOld.length) v+=`<p class="note"><b>Atenção:</b> pelo horário informado, ${names(overOld)} já ${pl(overOld.length,'passa','passam')} de 44h por semana hoje. Essas horas precisam estar sendo pagas como extra ou compensadas em banco de horas. Vale conferir com a Pontual.</p>`;
   if(A.best) v+=`<div class="next"><span>Escala sugerida:</span> <b>${esc(TITLE[A.best.kind])}</b> <a href="#scenCard">ver escala</a></div>`;
   $('diag').innerHTML='<h2>O que muda na sua equipe</h2>'+v;
@@ -483,17 +502,17 @@ function render(){
 const dlg=$('cad');
 let snapshot=null;
 const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
-function openCad(){ snapshot=JSON.stringify(state); renderEmps(); try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open',''); } const f=$('nm0'); if(f&&!f.value) f.focus(); }
+function openCad(){ snapshot=JSON.stringify(state); renderEmps(); document.querySelectorAll('input[name=jor]').forEach(r=>r.checked=(r.value===state.jor)); try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open',''); } const f=$('nm0'); if(f&&!f.value) f.focus(); }
 function shut(){ try{ dlg.close(); }catch(e){ dlg.removeAttribute('open'); } }
 function cancelCad(){ if(snapshot) state=JSON.parse(snapshot); shut(); render(); }
-function doneCad(){ readEmps(); state.cad=true; shut(); render(); window.scrollTo({top:0,behavior:smooth()}); }
+function doneCad(){ readEmps(); state.jor=(document.querySelector('input[name=jor]:checked')||{value:'40'}).value; state.cad=true; shut(); render(); window.scrollTo({top:0,behavior:smooth()}); }
 $('openCad').addEventListener('click',openCad);
 $('editCad').addEventListener('click',openCad);
 $('closeCad').addEventListener('click',cancelCad);
 $('cancelCad').addEventListener('click',cancelCad);
 $('doneCad').addEventListener('click',doneCad);
 dlg.addEventListener('cancel',e=>{ e.preventDefault(); cancelCad(); });
-$('restart').addEventListener('click',()=>{ state={team:[blankEmp()],cad:false}; render(); window.scrollTo({top:0,behavior:smooth()}); });
+$('restart').addEventListener('click',()=>{ state={team:[blankEmp()],cad:false,jor:'40'}; render(); window.scrollTo({top:0,behavior:smooth()}); });
 $('emps').addEventListener('change',e=>{
   const m=/^(d(\d+)_[56]|of(\d+))$/.exec(e.target.id||''); if(!m) return;
   readEmps();
