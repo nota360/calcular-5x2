@@ -176,8 +176,6 @@ details.card > summary::-webkit-details-marker{display:none}
   .cad-body{padding:12px}
   .cad-foot .btn{flex:1}
   .emp{padding:12px}
-  .jor{flex-direction:column; align-items:stretch}
-  .seg{align-self:flex-start}
   .times{grid-template-columns:1fr 1fr}
   .wkend{grid-template-columns:1fr 1fr}
   .wkend .rowlabel{grid-column:1 / -1}
@@ -263,7 +261,7 @@ dialog#cad{background:#f6f6f6}
       <div class="cad-head"><h2 id="cadTitle">Equipe e horário de hoje</h2><button type="button" class="icon-btn" id="closeCad" aria-label="Fechar">×</button></div>
       <div class="cad-body">
         <div class="jor">
-          <div class="jor-q"><span class="rowlabel">Jornada semanal</span><span class="hint">42h só se a convenção ou o acordo coletivo permitir (até 8h24 por dia).</span></div>
+          <div class="jor-q"><span class="rowlabel">Jornada semanal</span></div>
           <div class="seg" role="radiogroup" aria-label="Jornada semanal">
             <label><input type="radio" name="jor" value="40" checked><span>40h</span></label>
             <label><input type="radio" name="jor" value="42"><span>42h</span></label>
