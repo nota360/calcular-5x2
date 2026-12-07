@@ -223,6 +223,30 @@ dialog#cad{background:#f6f6f6}
 
 .wrap{position:relative; z-index:1}
 @media (max-width:600px){ .hero h1{font-size:1.8rem} .hero .logo{width:min(190px,52vw)} }
+
+input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+/* ===== ajustes: resumo com jornada, botões claros, escolha do dia curto ===== */
+.summary{display:grid; grid-template-columns:1fr auto; gap:12px 18px; align-items:center}
+.summary .actions, .summary .msg{grid-column:1 / -1}
+.sum-jor{display:flex; align-items:center; gap:10px}
+.sum-jor .lbl{font-weight:700; font-size:.9rem}
+.btn{border:1px solid #cfcfcf; color:var(--ink); background:#fff}
+.btn:hover{border-color:var(--gold)}
+.btn.solid{background:var(--gold); border-color:var(--gold); color:#141414}
+.btn.solid:hover{background:#b0822a; border-color:#b0822a}
+.btn.ghost{border-color:#e2e2e2}
+.btn.danger{border-color:#e2e2e2; color:var(--crit)}
+.chip input:checked + span{background:#f4ebd6; border-color:var(--gold); color:#141414}
+.seg input:checked + span{background:var(--gold); color:#141414}
+.emp-n{background:#f4ebd6; color:#7a5716}
+.mini input{accent-color:var(--gold)}
+.pick{display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-weight:700; font-size:.92rem}
+.pick select{width:auto; min-height:40px; font-weight:600}
+@media (max-width:600px){
+  .summary{grid-template-columns:1fr}
+  .sum-jor{justify-content:space-between}
+  .pick select{width:100%}
+}
 </style>
 </head>
 <body>
@@ -245,13 +269,18 @@ dialog#cad{background:#f6f6f6}
         <button type="button" class="btn-cta" id="openCad">Cadastrar minha equipe</button>
         <button type="button" class="btn" id="loadBtn">Abrir relatório salvo</button>
       </div>
-      <p class="hint">A página não guarda nada sozinha. Para continuar depois, salve o relatório em PDF no fim e abra ele aqui da próxima vez.</p>
       <p class="msg" id="loadMsg" role="status"></p>
       <input type="file" id="loadFile" accept=".pdf,.html,.htm,.json" hidden>
     </section>
 
     <div class="summary" id="summaryBar" hidden>
-      <div><div class="who" id="sumWho"></div><p id="sumText"></p></div>
+      <div class="sum-info"><div class="who" id="sumWho"></div><p id="sumText"></p></div>
+      <div class="sum-jor"><span class="lbl" id="jorLbl">Jornada semanal</span>
+        <div class="seg" role="radiogroup" aria-labelledby="jorLbl">
+          <label><input type="radio" name="jor" value="40"><span>40h</span></label>
+          <label><input type="radio" name="jor" value="42" checked><span>42h</span></label>
+        </div>
+      </div>
       <div class="actions"><button type="button" class="btn solid" id="saveRep">Salvar relatório em PDF</button><button type="button" class="btn" id="editCad">Editar equipe</button><button type="button" class="btn ghost" id="restart">Recomeçar</button></div>
       <p class="msg" id="saveMsg" role="status"></p>
     </div>
@@ -260,14 +289,6 @@ dialog#cad{background:#f6f6f6}
     <dialog id="cad" aria-labelledby="cadTitle">
       <div class="cad-head"><h2 id="cadTitle">Equipe e horário de hoje</h2><button type="button" class="icon-btn" id="closeCad" aria-label="Fechar">×</button></div>
       <div class="cad-body">
-        <div class="jor">
-          <div class="jor-q"><span class="rowlabel">Jornada semanal</span></div>
-          <div class="seg" role="radiogroup" aria-label="Jornada semanal">
-            <label><input type="radio" name="jor" value="40" checked><span>40h</span></label>
-            <label><input type="radio" name="jor" value="42"><span>42h</span></label>
-          </div>
-        </div>
-        <p class="hint" style="margin:0">Um cartão por funcionário, com o horário que ele faz hoje. Quem tem o mesmo horário, use <b>Duplicar</b>. Quem está de licença ou afastado, marque <b>Afastado</b>: ele aparece na lista, mas fica fora da escala.</p>
         <div class="emps" id="emps"></div>
         <div><button type="button" class="btn" id="addEmp">+ Adicionar funcionário</button></div>
       </div>
@@ -310,7 +331,7 @@ const fmt=m=>{ const h=Math.floor(m/60), mi=Math.round(m%60); return h+(mi?':'+S
 const fmtH=m=>{ const h=Math.floor(m/60), mi=Math.round(m%60); return h+'h'+(mi?String(mi).padStart(2,'0'):''); };
 
 function blankEmp(){ return {name:'', off:false, days:[1,1,1,1,1,1,0], wIn:'08:00', lIn:'12:00', lOut:'13:00', wOut:'18:00', eIn:'08:00', eOut:'12:00'}; }
-let state={team:[blankEmp()], cad:false, jor:'40'};
+let state={team:[blankEmp()], cad:false, jor:'42', shortDay:'4'};
 try{ localStorage.removeItem('sim5x2'); }catch(e){}
 
 // ---------- cadastro ----------
@@ -418,6 +439,25 @@ function build(kind,act,today,ref){
   return {plan,days,openDays,late};
 }
 
+// semana compensada: 4 dias de até 9h e um dia mais curto; fim de semana fechado
+function buildComp(act,today,ref,sel){
+  const LONG=540;
+  const plan=act.map((p,pi)=>{
+    const row=DAYS.map(()=>null);
+    const wd=[0,1,2,3,4].filter(d=>today[pi][d]);
+    if(!wd.length) return row;
+    const sd=sel==='r'?wd[pi%wd.length]:(wd.includes(+sel)?+sel:wd[wd.length-1]);
+    let used=0;
+    wd.filter(d=>d!==sd).forEach(d=>{ const o=today[pi][d], lun=o.lunch?o.lunch[1]-o.lunch[0]:0, n=Math.max(net(o),Math.min(LONG,ref.close[d]-o.in-lun)); row[d]={in:o.in,out:o.in+n+lun,lunch:o.lunch,cut:0,orig:o}; used+=n; });
+    const o=today[pi][sd], sn=Math.min(net(o),MAXWEEK-used);
+    if(sn>0){ const lun=(sn>360&&o.lunch)?o.lunch[1]-o.lunch[0]:0; row[sd]={in:o.in,out:o.in+sn+lun,lunch:sn>360?o.lunch:null,cut:0,orig:o}; }
+    return row;
+  });
+  const openDays=[0,1,2,3,4].filter(d=>plan.some(r=>r[d]));
+  const ref2={open:ref.open.slice(),close:ref.close.slice()};
+  if(sel!=='r'){ const d=+sel; const outs=plan.map(r=>r[d]).filter(Boolean).map(x=>x.out); if(outs.length) ref2.close[d]=Math.max(...outs); }
+  return {plan,openDays,late:new Set(),ref2};
+}
 function analyse(){
   const act=state.team.map((e,i)=>({e,i})).filter(x=>!x.e.off);
   const today=todayPlan(act);
@@ -432,17 +472,25 @@ function analyse(){
   const kinds=[];
   if(anyWeekend){ if(wkCount>=2) kinds.push('reveza'); kinds.push('fecha'); kinds.push('semana'); }
   else kinds.push('ajuste');
+  if(today.some(r=>[0,1,2,3,4].some(d=>r[d]))) kinds.push('comp');
   const scen=kinds.map(k=>{
+    if(k==='comp'){
+      const b=buildComp(act,today,ref,state.shortDay);
+      const g=gaps(b.plan,b.openDays,b.ref2).filter(x=>!covers(x,todayGaps));
+      return {kind:k,...b,newGaps:g,cuts:false};
+    }
     const b=build(k==='ajuste'?'semana':k,act,today,ref);
     const g=gaps(b.plan,b.openDays,ref).filter(x=>!covers(x,todayGaps));
     const cuts=b.plan.some(r=>r.some(s=>s&&s.cut>0));
     return {kind:k,...b,newGaps:g,cuts};
   });
-  // recomendado: primeiro sem buraco novo, na ordem de preferência
-  let best=scen.find(s=>!s.newGaps.length)||scen.slice().sort((a,b)=>gapMin(a)-gapMin(b))[0];
+  // recomendado: primeiro sem buraco novo, na ordem de preferência (a semana compensada é sempre uma alternativa)
+  const pool=scen.filter(s=>s.kind!=='comp');
+  let best=pool.find(s=>!s.newGaps.length)||pool.slice().sort((a,b)=>gapMin(a)-gapMin(b))[0];
   function gapMin(s){ return s.newGaps.reduce((t,x)=>t+(x.b-x.a),0); }
   if(best) best.best=true;
-  scen.sort((a,b)=>(b.best?1:0)-(a.best?1:0));
+  const rank=s=>s.best?0:(s.kind==='comp'?1:2);
+  scen.sort((a,b)=>rank(a)-rank(b));
   return {act,today,ref,todayOpen,weekToday,anyWeekend,scen,best};
 }
 
@@ -461,7 +509,8 @@ function hoursLine(ref,days){
 function gapText(g){ return `${DF[g.d]}: das ${fmt(g.a)} às ${fmt(g.b)} sem ninguém`; }
 function names(list){ return list.length<=1?list.join(''):list.slice(0,-1).join(', ')+' e '+list[list.length-1]; }
 
-const TITLE={reveza:'Sábado em revezamento', fecha:'Fechar no sábado', semana:'Abrir no sábado e dar uma folga durante a semana', ajuste:'Ajustar o horário de quem passa do limite por dia'};
+const TITLE={reveza:'Sábado em revezamento', fecha:'Fechar no sábado', semana:'Abrir no sábado e dar uma folga durante a semana', ajuste:'Ajustar o horário de quem passa do limite por dia', comp:'Até 9h por dia e um dia mais curto'};
+const LONGDAYS={0:'Terça a sexta',4:'Segunda a quinta'};
 function scenLines(s,A){
   const L=[];
   const nm=pi=>nameOf(A.act[pi].e,A.act[pi].i);
@@ -474,6 +523,19 @@ function scenLines(s,A){
   if(s.kind==='fecha') L.push('A empresa deixa de abrir no sábado. Todo mundo trabalha de segunda a sexta e folga sábado e domingo.');
   if(s.kind==='semana') L.push('Todo mundo continua trabalhando no sábado e ganha uma folga durante a semana, cada um num dia diferente.');
   if(s.kind==='ajuste') L.push('A equipe já folga no fim de semana. Só é preciso ajustar o horário de quem passa do limite por dia.');
+  if(s.kind==='comp'){
+    const sh=fmtH(MAXWEEK-4*540);
+    if(state.shortDay==='r') L.push(`Cada funcionário trabalha até 9h em quatro dias e ${sh} em um dia mais curto, que muda de pessoa para pessoa. Sábado e domingo fechados.`);
+    else {
+      const d=+state.shortDay, outs=s.plan.map(r=>r[d]).filter(Boolean).map(x=>x.out);
+      L.push(`${LONGDAYS[d]} com até 9h por dia e ${DF[d]} com ${sh}. Sábado e domingo fechados.`);
+      if(outs.length) L.push(`Na ${DF[d]}, a empresa fecha às ${fmt(Math.max(...outs))}.`);
+    }
+    const shortOf=r=>{ const ds=[0,1,2,3,4].filter(d=>r[d]); return ds.reduce((m,d)=>net(r[d])<net(r[m])?d:m,ds[0]); };
+    const less=s.plan.map((r,pi)=>({r,pi})).filter(({r})=>{ const sd=shortOf(r); return [0,1,2,3,4].some(d=>r[d]&&d!==sd&&net(r[d])<540); }).map(({pi})=>nameOf(A.act[pi].e,A.act[pi].i));
+    if(less.length) L.push(`Por causa do horário de almoço, ${names(less)} não ${pl(less.length,'chega','chegam')} a 9h nos dias longos e ${pl(less.length,'fica','ficam')} com o dia curto maior.`);
+    L.push('Precisa de acordo de compensação de horas com os funcionários. Confira com a Pontual.');
+  }
   if(s.cuts) L.push(`Quem passa de ${fmtH(MAXDAY)} por dia sai mais cedo para caber no limite.`);
   if(s.late.size) L.push(`Para a empresa continuar com alguém até o fechamento, ${names([...s.late].map(nm))} ${s.late.size>1?'passam':'passa'} a entrar mais tarde.`);
   return L;
@@ -518,7 +580,8 @@ function render(){
   setJor();
   const A=analyse(); lastA=A;
   const nAct=A.act.length, nOff=state.team.length-nAct;
-  $('sumWho').textContent=`${nAct} ${pl(nAct,'funcionário','funcionários')} na escala${nOff?` · ${nOff} ${pl(nOff,'afastado','afastados')}`:''} · jornada de ${state.jor}h`;
+  $('sumWho').textContent=`${nAct} ${pl(nAct,'funcionário','funcionários')} na escala${nOff?` · ${nOff} ${pl(nOff,'afastado','afastados')}`:''}`;
+  document.querySelectorAll('input[name=jor]').forEach(r=>r.checked=(r.value===state.jor));
   $('sumText').textContent=A.todayOpen.length?`Pelo horário da equipe, a empresa abre ${hoursLine(A.ref,A.todayOpen)}.`:'Preencha os horários da equipe.';
   if(!nAct||!A.todayOpen.length){
     $('diag').innerHTML='<div class="verdict warn"><b>Faltam dados:</b> cadastre pelo menos um funcionário com horário de entrada e saída.</div>';
@@ -535,13 +598,17 @@ function render(){
   $('diag').innerHTML='<h2>O que muda na sua equipe</h2>'+v;
 
   // cenários
+  const wasOpen=new Set([...document.querySelectorAll('details.scen[open]')].map(d=>d.dataset.kind));
   $('scens').innerHTML=A.scen.map((s,k)=>{
     const lines=scenLines(s,A);
     const warn=s.newGaps.length?`<ul class="warnlist">${s.newGaps.slice(0,4).map(g=>`<li>${esc(gapText(g))} (hoje tem). Precisa do dono ou de outra pessoa nesse horário.</li>`).join('')}</ul>`:'<p class="note" style="color:var(--good)"><b>Sempre tem alguém na empresa</b> nos mesmos horários de hoje.</p>';
-    const body=`<ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${warn}<div class="scroll"><table>${scenTable(s,A)}</table></div>`;
+    const pick=s.kind==='comp'?`<label class="pick" for="shortDay">Dia mais curto <select id="shortDay"><option value="4">Sexta</option><option value="0">Segunda</option><option value="r">Um diferente para cada funcionário</option></select></label>`:'';
+    const body=`${pick}<ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${warn}<div class="scroll"><table>${scenTable(s,A)}</table></div>`;
     if(s.best) return `<article class="scen best"><div class="scen-head"><h3><span class="rank">${k+1}.</span> ${esc(TITLE[s.kind])}</h3><span class="pill info">Mais indicado</span></div>${body}</article>`;
-    return `${k===1?'<div class="grp">Outras opções</div>':''}<details class="scen"><summary><span class="rank">${k+1}.</span> <span class="t">${esc(TITLE[s.kind])}</span>${s.newGaps.length?'<span class="pill warn">Tem horário sem ninguém</span>':''}<span class="more" aria-hidden="true"></span></summary><div class="inner">${body}</div></details>`;
+    return `${k===1?'<div class="grp">Outras opções</div>':''}<details class="scen" data-kind="${s.kind}"${wasOpen.has(s.kind)?' open':''}><summary><span class="rank">${k+1}.</span> <span class="t">${esc(TITLE[s.kind])}</span>${s.newGaps.length?'<span class="pill warn">Tem horário sem ninguém</span>':''}<span class="more" aria-hidden="true"></span></summary><div class="inner">${body}</div></details>`;
   }).join('');
+  const sdSel=$('shortDay');
+  if(sdSel){ sdSel.value=state.shortDay; sdSel.addEventListener('change',()=>{ state.shortDay=sdSel.value; render(); const n=$('shortDay'); if(n) n.focus(); }); }
   $('todayTable').innerHTML=todayTable(A);
 }
 
@@ -583,7 +650,7 @@ function buildPdf(jsPDF,A){
   doc.setFont(TH.font,'bold'); doc.setFontSize(20); doc.setTextColor(...(TH.headTitle||(dark?[255,255,255]:C.ink))); doc.text('Escala 5x2 da equipe',M,20);
   doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...(dark?[190,190,190]:C.mut));
   doc.text('Relatório do simulador da escala 5x2',M,27);
-  doc.text(`Gerado em ${today()}. ${$('sumWho').textContent}.`,M,32.5);
+  doc.text(`Gerado em ${today()}. ${$('sumWho').textContent}. Jornada de ${state.jor}h por semana.`,M,32.5);
   doc.setFillColor(...C.gold); doc.rect(0,44,W,1.3,'F');
   y=52;
   para($('sumText').textContent,{size:9.5,color:C.mut,gap:2});
@@ -645,7 +712,7 @@ function buildPdf(jsPDF,A){
   const n=doc.getNumberOfPages();
   for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...C.mut);
     doc.text('Simulador da escala 5x2. Pontual Contabilidade',M,291); doc.text(`Página ${i} de ${n}`,W-M,291,{align:'right'}); }
-  const data=JSON.stringify({app:'simulador-5x2',v:1,jor:state.jor,team:state.team});
+  const data=JSON.stringify({app:'simulador-5x2',v:1,jor:state.jor,shortDay:state.shortDay,team:state.team});
   doc.setProperties({title:'Relatório da escala 5x2', subject:'Simulador da escala 5x2', author:'Pontual Contabilidade', creator:'Simulador da escala 5x2', keywords:'DADOS5X2:'+b64(data)});
   return doc;
 }
@@ -692,7 +759,7 @@ function loadReport(file){
     } }
     const team=data&&data.app==='simulador-5x2'?cleanTeam(data.team):null;
     if(!team){ msg.classList.add('err'); msg.textContent='Esse arquivo não é um relatório do simulador. Escolha o PDF "relatorio-escala-5x2" que você salvou pelo simulador.'; return; }
-    state={team, jor:data.jor==='42'?'42':'40', cad:true};
+    state={team, jor:data.jor==='40'?'40':'42', shortDay:['0','4','r'].includes(data.shortDay)?data.shortDay:'4', cad:true};
     render(); window.scrollTo({top:0,behavior:smooth()});
     $('saveMsg').classList.remove('err'); $('saveMsg').textContent=`Equipe carregada: ${team.length} ${pl(team.length,'funcionário','funcionários')}. Use "Editar equipe" para atualizar.`;
   };
@@ -707,17 +774,18 @@ $('loadFile').addEventListener('change',e=>{ const f=e.target.files&&e.target.fi
 const dlg=$('cad');
 let snapshot=null;
 const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
-function openCad(){ snapshot=JSON.stringify(state); renderEmps(); document.querySelectorAll('input[name=jor]').forEach(r=>r.checked=(r.value===state.jor)); try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open',''); } const f=$('nm0'); if(f&&!f.value) f.focus(); }
+function openCad(){ snapshot=JSON.stringify(state); renderEmps(); try{ dlg.showModal(); }catch(e){ dlg.setAttribute('open',''); } const f=$('nm0'); if(f&&!f.value) f.focus(); }
 function shut(){ try{ dlg.close(); }catch(e){ dlg.removeAttribute('open'); } }
 function cancelCad(){ if(snapshot) state=JSON.parse(snapshot); shut(); render(); }
-function doneCad(){ readEmps(); state.jor=(document.querySelector('input[name=jor]:checked')||{value:'40'}).value; state.cad=true; shut(); render(); window.scrollTo({top:0,behavior:smooth()}); }
+function doneCad(){ readEmps(); state.cad=true; shut(); render(); window.scrollTo({top:0,behavior:smooth()}); }
 $('openCad').addEventListener('click',openCad);
 $('editCad').addEventListener('click',openCad);
 $('closeCad').addEventListener('click',cancelCad);
 $('cancelCad').addEventListener('click',cancelCad);
 $('doneCad').addEventListener('click',doneCad);
 dlg.addEventListener('cancel',e=>{ e.preventDefault(); cancelCad(); });
-$('restart').addEventListener('click',()=>{ $('saveMsg').textContent=''; state={team:[blankEmp()],cad:false,jor:'40'}; render(); window.scrollTo({top:0,behavior:smooth()}); });
+document.querySelectorAll('input[name=jor]').forEach(r=>r.addEventListener('change',()=>{ if(r.checked){ state.jor=r.value; render(); } }));
+$('restart').addEventListener('click',()=>{ $('saveMsg').textContent=''; state={team:[blankEmp()],cad:false,jor:'42',shortDay:'4'}; render(); window.scrollTo({top:0,behavior:smooth()}); });
 $('emps').addEventListener('change',e=>{
   const m=/^(d(\d+)_[56]|of(\d+))$/.exec(e.target.id||''); if(!m) return;
   readEmps();
